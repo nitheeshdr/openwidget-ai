@@ -51,6 +51,11 @@ const block = z.discriminatedUnion("type", [
     step: z.number().default(1),
   }),
   z.object({ type: z.literal("emoji"), emoji: z.string().min(1).max(8) }),
+  z.object({
+    type: z.literal("todo"),
+    placeholder: z.string().max(40).optional(),
+    items: z.array(z.string().max(80)).max(10).default([]),
+  }),
 ]);
 
 export const widgetSpecSchema = z.object({
@@ -80,6 +85,7 @@ Schema:
     {"type":"quote","text":string,"author"?:string}
     {"type":"counter","label":string,"start":number,"step":number}   (tappable +/- counter, e.g. water glasses)
     {"type":"emoji","emoji":string}
+    {"type":"todo","placeholder"?:string,"items":[string]}   (editable to-do list: the user adds and removes tasks themselves; items are optional starters)
 }
 
 Rules:

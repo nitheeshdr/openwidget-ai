@@ -66,6 +66,17 @@ function BlockView({ b, i, w, p }: { b: Block; i: number; w: StoredWidget; p: (t
           })}
         </FlexWidget>
       );
+    case "todo": {
+      const items = w.state.lists?.[i] ?? (b.items ?? []).map((t, n) => ({ id: `seed-${n}`, text: t, done: false }));
+      const open = items.filter((x) => !x.done);
+      return (
+        <FlexWidget style={{ flexDirection: "column" }}>
+          {text(`${open.length} to do`, 12, "500")}
+          {items.slice(0, 5).map((item) => text(`${item.done ? "☑" : "☐"}  ${item.text}`, 14, "400", item.done ? p.accent : p.fg))}
+          {items.length > 5 ? text(`+${items.length - 5} more`, 12) : null}
+        </FlexWidget>
+      );
+    }
     case "progress": {
       const v = Math.max(0, Math.min(100, b.value));
       return (

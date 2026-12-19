@@ -5,11 +5,14 @@ import {
   FilledIconButton,
   FilledTonalIconButton,
   Icon,
+  IconButton,
+  OutlinedTextField,
   LinearWavyProgressIndicator,
   Row,
   Surface,
   Text,
   useMaterialColors,
+  useNativeState,
   type MaterialColors,
 } from "@expo/ui/jetpack-compose";
 import {
@@ -20,11 +23,12 @@ import {
   fillMaxWidth,
   paddingAll,
   size,
+  weight,
 } from "@expo/ui/jetpack-compose/modifiers";
 import * as Haptics from "expo-haptics";
 import React, { useEffect, useState } from "react";
 import { ICONS } from "../icons";
-import type { Block, StoredWidget, WidgetColor, WidgetState } from "../types";
+import { uid, type Block, type StoredWidget, type TodoItem, type WidgetColor, type WidgetState } from "../types";
 
 type Updater = (fn: (s: WidgetState) => WidgetState) => void;
 type SurfaceModifiers = React.ComponentProps<typeof Surface>["modifiers"];
@@ -106,6 +110,65 @@ function CountdownText({ block, fg }: { block: Extract<Block, { type: "countdown
       <Text color={fg} style={{ typography: "labelLarge" }}>
         {block.label}
       </Text>
+    </Column>
+  );
+}
+
+/** Editable to-do list: tick, add and remove tasks. State lives in widget.state.lists, seeded from the spec. */
+function TodoBlock({ block, index, widget, pal, onChange }: { block: Extract<Block, { type: "todo" }>; index: number; widget: StoredWidget; pal: Pal; onChange?: Updater }) {
+  const { fg, accent, onAccent } = pal;
+  const text = useNativeState("");
+  const [draft, setDraft] = useState("");
+  const items: TodoItem[] = widget.state.lists?.[index] ?? (block.items ?? []).map((t, n) => ({ id: `seed-${n}`, text: t, done: false }));
+  const edit = (fn: (list: TodoItem[]) => TodoItem[]) => onChange?.((s) => ({ ...s, lists: { ...(s.lists ?? {}), [index]: fn(s.lists?.[index] ?? items) } }));
+  const add = (value?: string) => {
+    const t = (value ?? draft).trim().slice(0, 80);
+    if (!t || items.length >= 30) return;
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    edit((l) => [...l, { id: uid(), text: t, done: false }]);
+    text.value = "";
+    setDraft("");
+  };
+  const open = items.filter((x) => !x.done).length;
+  return (
+    <Column verticalArrangement={{ spacedBy: 4 }} modifiers={[fillMaxWidth()]}>
+      <Text color={fg} style={{ typography: "labelLarge" }}>{items.length ? `${open} of ${items.length} left` : "Nothing to do"}</Text>
+      {items.map((item) => (
+        <Row key={item.id} verticalAlignment="center" horizontalArrangement={{ spacedBy: 2 }} modifiers={[fillMaxWidth()]}>
+          <Checkbox
+            value={item.done}
+            enabled={!!onChange}
+            colors={{ checkedColor: accent, checkmarkColor: onAccent, uncheckedColor: fg }}
+            onCheckedChange={(v) => {
+              void Haptics.selectionAsync();
+              edit((l) => l.map((x) => (x.id === item.id ? { ...x, done: v } : x)));
+            }}
+          />
+          <Text color={fg} style={{ typography: "bodyLarge", textDecoration: item.done ? "lineThrough" : "none" }} modifiers={[weight(1)]}>{item.text}</Text>
+          {onChange ? (
+            <IconButton onClick={() => edit((l) => l.filter((x) => x.id !== item.id))}>
+              <Icon source={ICONS.close} size={20} tint={fg} contentDescription="Remove" />
+            </IconButton>
+          ) : null}
+        </Row>
+      ))}
+      <Row verticalAlignment="center" horizontalArrangement={{ spacedBy: 8 }} modifiers={[fillMaxWidth()]}>
+        <OutlinedTextField
+          value={text}
+          singleLine
+          enabled={!!onChange}
+          onValueChange={setDraft}
+          keyboardOptions={{ capitalization: "sentences", imeAction: "done" }}
+          keyboardActions={{ onDone: (v: string) => add(v) }}
+          modifiers={[weight(1)]}>
+          <OutlinedTextField.Placeholder>
+            <Text>{block.placeholder ?? "Add a task"}</Text>
+          </OutlinedTextField.Placeholder>
+        </OutlinedTextField>
+        <FilledIconButton onClick={() => add()} enabled={!!onChange} colors={{ containerColor: accent, contentColor: onAccent }}>
+          <Icon source={ICONS.add} contentDescription="Add task" />
+        </FilledIconButton>
+      </Row>
     </Column>
   );
 }
@@ -218,6 +281,8 @@ function BlockView({
         </Row>
       );
     }
+    case "todo":
+      return <TodoBlock block={block} index={index} widget={widget} pal={pal} onChange={onChange} />;
     case "checklist":
       return (
         <Column>

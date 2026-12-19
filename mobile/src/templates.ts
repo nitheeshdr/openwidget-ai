@@ -49,6 +49,10 @@ export const TEMPLATES: Template[] = [
     spec: { title: "Summer", color: "tertiary", size: "small", blocks: [{ type: "countdown", label: "Until summer", target: nextBirthdayish }] },
   },
   {
+    id: "tasks", emoji: "📝", name: "Task list", desc: "Add and remove your own tasks", category: "Productivity", featured: true,
+    spec: { title: "Tasks", color: "neutral", size: "large", blocks: [{ type: "todo", placeholder: "Add a task", items: ["Plan the day"] }] },
+  },
+  {
     id: "todo", emoji: "✅", name: "To-do list", desc: "Three quick tasks to start", category: "Productivity", featured: true,
     spec: { title: "Today", color: "neutral", size: "medium", blocks: [{ type: "checklist", items: [{ text: "Plan the day", done: false }, { text: "Move for 20 minutes", done: false }, { text: "Read a chapter", done: false }] }] },
   },

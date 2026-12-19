@@ -5,9 +5,17 @@ export type WidgetSpec = WidgetSpecInput;
 export type Block = WidgetSpec["blocks"][number];
 export type WidgetColor = NonNullable<WidgetSpec["color"]>;
 
+export interface TodoItem {
+  id: string;
+  text: string;
+  done: boolean;
+}
+
 export interface WidgetState {
   counters: Record<number, number>;
   checks: Record<string, boolean>;
+  /** Editable lists (the "todo" block), keyed by block index. Seeded from the spec until first edited. */
+  lists?: Record<number, TodoItem[]>;
 }
 
 export interface StoredWidget {
