@@ -18,7 +18,7 @@ import { AppHost } from "./src/ui";
 // Index = screen order. The bar shows Widgets, Templates and Settings in the capsule, and Create (build + chat in one) as its own round button.
 const TABS = [
   { key: "widgets", label: "Widgets", icon: "widgets" as const, index: 0 },
-  { key: "create", label: "Create", icon: "flare" as const, index: 1 },
+  { key: "create", label: "Create", icon: "spark" as const, index: 1 },
   { key: "settings", label: "Settings", icon: "settings" as const, index: 2 },
   { key: "templates", label: "Templates", icon: "templates" as const, index: 3 },
 ];
