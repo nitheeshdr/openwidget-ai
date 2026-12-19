@@ -1,5 +1,5 @@
-import { Box, Card, Column, Icon, IconButton, ListItem, Surface, Text, TopAppBar, useMaterialColors } from "@expo/ui/jetpack-compose";
-import { Shapes, align, background, clickable, clip, fillMaxSize, fillMaxWidth, paddingAll, size, weight } from "@expo/ui/jetpack-compose/modifiers";
+import { Card, Column, Icon, IconButton, ListItem, Surface, Text, TopAppBar, useMaterialColors } from "@expo/ui/jetpack-compose";
+import { clickable, fillMaxSize, fillMaxWidth, paddingAll, weight } from "@expo/ui/jetpack-compose/modifiers";
 import { LazyColumn } from "@expo/ui/jetpack-compose";
 import React from "react";
 import { ICONS } from "../../icons";
@@ -61,12 +61,7 @@ export function NavRow({
     <Card border={{ width: 1, color: colors.outlineVariant }} modifiers={[fillMaxWidth(), clickable(onClick)]} colors={{ containerColor: colors.surfaceContainer, contentColor: colors.onSurface }}>
       <ListItem colors={{ containerColor: colors.surfaceContainer }}>
         <ListItem.LeadingContent>
-          {/* Material 3 Expressive shape tile, in paper-and-ink colors */}
-          <Box modifiers={[size(40, 40), clip(Shapes.Material.Cookie9Sided), background(colors.primaryContainer)]}>
-            <Box modifiers={[align("center")]}>
-              <Icon source={icon} tint={colors.onPrimaryContainer} size={22} />
-            </Box>
-          </Box>
+          <Icon source={icon} tint={colors.primary} />
         </ListItem.LeadingContent>
         <ListItem.HeadlineContent>
           <Text style={{ fontWeight: "600" }}>{title}</Text>
