@@ -6,7 +6,7 @@ Copy and paste into Play Console → Grow → Store presence → Main store list
 OpenWidget AI: Home Widgets
 
 ## Short description (max 80)
-Describe a widget and get it on your home screen. Free, open source, no account.
+Describe a widget and get it on your home screen. Free to start, no account needed.
 
 ## Full description (max 4000)
 Describe it. Get a widget.
@@ -52,7 +52,7 @@ Made by Setups Works.
 |---|---|---|
 | app-icon-512.png | App icon | 512 × 512 |
 | feature-graphic.png | Feature graphic | 1024 × 500 |
-| screenshot-1-build.png … screenshot-5-open.png | Phone screenshots, in this order | 1080 × 1920 |
+| screenshot-1-build.png … screenshot-5-plans.png | Phone screenshots, in this order | 1080 × 1920 |
 
 Regenerate after changing the screenshots in `./shots`: `python3 brand/playstore/build.py` (needs Google Chrome).
 

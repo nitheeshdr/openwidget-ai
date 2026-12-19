@@ -17,7 +17,7 @@ SLIDES = [
     ("2-widgets", "Your home screen", "Widgets that<br>look like you.", "widgets"),
     ("3-templates", "Free templates", "18 ready-made<br>widgets, free.", "templates"),
     ("4-chat", "Ask anything", "Chat for ideas,<br>then build.", "chat"),
-    ("5-open", "Open source", "Free to start.<br>Open to everyone.", "settings"),
+    ("5-plans", "Simple plans", "Free to start.<br>No account.", "settings"),
 ]
 
 # One phone drawn in SVG (same frame as the getfoss poster). The screen matches 1080x2340 captures.
@@ -50,12 +50,13 @@ def render(name: str, html: str, w: int, h: int):
 for name, kicker, head, s in SLIDES:
     render(f"screenshot-{name}", f'''<style>
 body{{width:1080px;height:1920px;overflow:hidden;background:linear-gradient(180deg,#eef3ff 0%,#dfe8ff 100%);position:relative}}
-.top{{position:absolute;left:0;right:0;top:92px;text-align:center}}
+.top{{position:absolute;left:0;right:0;top:64px;text-align:center}}
+.logo{{display:block;height:76px;margin:0 auto 36px}}
 .k{{display:inline-block;font-size:30px;font-weight:600;letter-spacing:.02em;color:{BLUE};background:#fff;border-radius:99px;padding:10px 26px}}
 h1{{margin-top:34px;font-size:104px;line-height:1.02;letter-spacing:-.04em;font-weight:700;color:#14213d}}
 .phone{{position:absolute;width:800px;left:140px;top:560px}}
 .mark{{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);height:54px;opacity:.9}}
-</style><div class="top"><span class="k">{kicker}</span><h1>{head}</h1></div>{phone(shot(s))}''', 1080, 1920)
+</style><div class="top"><img class="logo" src="{logo}"><span class="k">{kicker}</span><h1>{head}</h1></div>{phone(shot(s))}''', 1080, 1920)
 
 # 1024 x 500 feature graphic.
 render("feature-graphic", f'''<style>
@@ -69,6 +70,6 @@ p{{position:absolute;left:66px;top:352px;width:470px;font-size:23px;line-height:
 .p2{{position:absolute;width:250px;left:790px;top:112px;transform:rotate(4deg)}}
 </style><img class="logo" src="{logo}"><h1>Describe it.<br><b>Get a widget.</b></h1>
 <p>Build home-screen widgets with AI, or start from free templates. No account needed.</p>
-<span class="pill">Free · Open source</span>
+<span class="pill">Free to start</span>
 {phone(shot("build"), "phone p1")}{phone(shot("widgets"), "phone p2")}''', 1024, 500)
 print("done:", sorted(p.name for p in out.glob("*.png")))
