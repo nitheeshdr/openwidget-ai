@@ -1,11 +1,20 @@
 import Link from "next/link";
 import { Logo } from "./admin/Logo";
 import { Icon } from "./ui";
-import { PLANS, TOPUPS, money } from "@/lib/plans";
+import { PhoneShot } from "./PhoneShot";
 import { latestRelease } from "@/lib/release";
 import "./landing.css";
 
 export const revalidate = 300;
+
+const SHOTS = [
+  { id: "build", title: "Describe it", text: "Type what you want. The AI builds a live widget you can tweak with a follow-up.", alt: "Build screen with a water tracker widget preview" },
+  { id: "widgets", title: "Your widgets", text: "Pin the ones you use most, switch between list and grid, and tick things off.", alt: "My widgets screen with colourful widgets" },
+  { id: "templates", title: "18 free templates", text: "Clocks, countdowns, trackers and lists. Pick one, tweak it and add it, no AI needed.", alt: "Templates screen with categories and search" },
+  { id: "chat", title: "Chat for ideas", text: "Ask the assistant for ideas, then turn any answer into a widget.", alt: "Chat screen with the assistant" },
+  { id: "settings", title: "In your control", text: "Change the look, find the source on GitHub and manage your data.", alt: "Settings screen with appearance, source code and privacy" },
+];
+
 
 const Brand = () => (
   <Link href="/" className="l-brand">
@@ -22,9 +31,9 @@ export default async function Home() {
         <div className="l-wrap">
           <Brand />
           <div className="l-links">
+            <a href="#screens">Screenshots</a>
             <a href="#features">Features</a>
             <a href="#how">How it works</a>
-            <a href="#pricing">Pricing</a>
             <a href="#faq">FAQ</a>
           </div>
           <a className="btn fill sm" href={rel?.apk ? "/download" : "#get"}>Get the app</a>
@@ -45,38 +54,36 @@ export default async function Home() {
               {rel?.apk ? (
                 <a className="btn fill" href="/download">Download for Android · v{rel.version}</a>
               ) : (
-                <a className="btn fill" href="#pricing">Start free</a>
+                <a className="btn fill" href="https://github.com/nitheeshdr/openwidget-ai">View on GitHub</a>
               )}
               <a className="btn tonal" href="#how">See how it works</a>
             </div>
-            <p className="fine">Free plan · {PLANS.free.monthlyCredits} AI credits every month · No login</p>
+            <p className="fine">Free templates · No account · No login</p>
           </div>
 
-          <div className="phone" aria-hidden>
-            <div className="screen">
-              <h4>My widgets</h4>
-              <div className="w a">
-                <small>Water today</small>
-                <div className="big">1.4 / 2 L</div>
-                <div className="bar"><i /></div>
-              </div>
-              <div className="row2">
-                <div className="w b">
-                  <small>Launch in</small>
-                  <div className="big" style={{ fontSize: 34 }}>12d</div>
-                </div>
-                <div className="w c">
-                  <small>Today</small>
-                  <div className="chk"><u className="on" />Gym</div>
-                  <div className="chk"><u className="on" />Read</div>
-                  <div className="chk"><u />Plan</div>
-                </div>
-              </div>
-              <div className="promptbar">“a habit tracker for reading 20 pages”</div>
-            </div>
+          <div className="heroPhone">
+            <PhoneShot id="hero" src="/screens/build.jpg" alt="OpenWidget AI building a water tracker widget from a sentence" />
           </div>
         </div>
       </header>
+
+      <section className="sec alt" id="screens">
+        <div className="l-wrap">
+          <h2>See it on your phone.</h2>
+          <p className="sub">A quick tour of the app: build with AI, manage your widgets, start from a template and chat for ideas.</p>
+          <div className="shots">
+            {SHOTS.map((s) => (
+              <figure key={s.id} className="shot">
+                <PhoneShot id={s.id} src={`/screens/${s.id}.jpg`} alt={s.alt} />
+                <figcaption>
+                  <b>{s.title}</b>
+                  <span>{s.text}</span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
 
       <section className="sec" id="features">
         <div className="l-wrap">
@@ -105,56 +112,11 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="sec" id="pricing">
-        <div className="l-wrap">
-          <h2>Simple pricing. Pick how you pay.</h2>
-          <p className="sub">Start free, subscribe for more, top up when you need a boost, or bring your own API key and use it unlimited.</p>
-          <div className="grid3">
-            <div className="card price">
-              <h3>{PLANS.free.name}</h3>
-              <div className="amt">{money(0)}<small> /month</small></div>
-              <ul>
-                <li>{PLANS.free.monthlyCredits} AI credits every month</li>
-                <li>Up to {PLANS.free.maxWidgets} widgets</li>
-                <li>Chat assistant included</li>
-              </ul>
-            </div>
-            <div className="card price hot">
-              <span className="tag">MOST POPULAR</span>
-              <h3>{PLANS.pro.name}</h3>
-              <div className="amt">{money(PLANS.pro.price)}<small> /month</small></div>
-              <ul>
-                <li>{PLANS.pro.monthlyCredits.toLocaleString()} AI credits every month</li>
-                <li>Up to {PLANS.pro.maxWidgets} widgets</li>
-                <li>Cancel anytime</li>
-              </ul>
-            </div>
-            <div className="card price">
-              <h3>Bring your own key</h3>
-              <div className="amt">{money(0)}<small> forever</small></div>
-              <ul>
-                <li>Unlimited chat and widgets</li>
-                <li>Your key stays on your device</li>
-                <li>No credits are used</li>
-              </ul>
-              <div className="byok"><span>OpenAI</span><span>Anthropic</span><span>Groq</span></div>
-            </div>
-          </div>
-          <h3 style={{ margin: "40px 0 0", fontSize: 22 }}>Need more? Top up anytime.</h3>
-          <div className="topups">
-            {(Object.values(TOPUPS)).map((t) => (
-              <div className="topup" key={t.credits}><b>{t.credits.toLocaleString()}</b><span>credits · never expire</span><em>{money(t.price)}</em></div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       <section className="sec alt faq" id="faq">
         <div className="l-wrap" style={{ maxWidth: 780 }}>
           <h2>Questions</h2>
           <p className="sub">Short answers to the common ones.</p>
           <details><summary>Do I need an account?</summary><p>No. The app creates a random anonymous ID on your device. Reinstalling starts fresh, so export your widgets from Settings first if you want to keep them.</p></details>
-          <details><summary>How do credits work?</summary><p>A chat message costs 1 credit and generating a widget costs 3. Monthly credits refill every 30 days, and top-up credits never expire.</p></details>
           <details><summary>Is my API key safe?</summary><p>Your key is kept in your device’s secure storage and forwarded with each request to the AI provider. Our server does not store or log it.</p></details>
           <details><summary>Can widgets go on my home screen?</summary><p>Your widgets live on the in-app Widgets screen today. Native Android home-screen widgets are on the roadmap.</p></details>
           <details><summary>Which platforms are supported?</summary><p>Android only, built with stock Material 3 Expressive components.</p></details>
@@ -165,8 +127,8 @@ export default async function Home() {
         <div className="l-wrap">
           <div className="final">
             <h2>Your next widget is one sentence away.</h2>
-            <p>Free to start. No account. Built with Material 3 Expressive.</p>
-            <a className="btn" href="#pricing">Start building</a>
+            <p>No account. Built with Material 3 Expressive.</p>
+            <a className="btn" href={rel?.apk ? "/download" : "#screens"}>{rel?.apk ? "Download for Android" : "See the app"}</a>
           </div>
         </div>
       </section>
@@ -176,7 +138,6 @@ export default async function Home() {
           <Brand />
           <span>© {new Date().getFullYear()} OpenWidget AI · Build Your Own Widgets</span>
           <span>
-            <a href="#pricing">Pricing</a>
             <a href="#faq">FAQ</a>
             <Link href="/privacy">Privacy</Link>
           </span>
