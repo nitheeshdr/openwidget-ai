@@ -1,0 +1,101 @@
+<div align="center">
+
+<img src="brand/logo-horizontal.svg" alt="OpenWidget AI" width="420" />
+
+### Build your own widgets. Just describe them.
+
+An open-source Android app where you **describe a widget and the AI builds it**, plus a built-in chat assistant. No login, no account.
+
+[![License: MIT](https://img.shields.io/badge/license-MIT-0957D0.svg)](LICENSE)
+![Platform](https://img.shields.io/badge/platform-Android-3DDC84?logo=android&logoColor=white)
+![Expo](https://img.shields.io/badge/Expo-58-000020?logo=expo&logoColor=white)
+![Material 3 Expressive](https://img.shields.io/badge/Material%203-Expressive-6750A4)
+![Next.js](https://img.shields.io/badge/backend-Next.js-000000?logo=nextdotjs&logoColor=white)
+
+[Report a bug](https://github.com/nitheeshdr/openwidget-ai/issues) · [Releases](https://github.com/nitheeshdr/openwidget-ai/releases) · [Star the project](https://github.com/nitheeshdr/openwidget-ai)
+
+</div>
+
+---
+
+## Features
+
+- **Describe → widget.** Type "a countdown to my exam with a checklist" and get a working widget. Free templates need no AI call.
+- **Safe by design.** Widgets are JSON, not code. The model fills a schema (`packages/shared`) and the app renders it with native components, so a prompt can never run code.
+- **Home-screen widgets.** Pin any widget to the Android home screen.
+- **Chat assistant** in the same app.
+- **No login.** Each install gets an anonymous device ID and secret, kept in the secure keychain.
+- **Pay your way.** Free plan, Pro subscription, one-time credit top-ups, or **bring your own API key** (OpenAI, Anthropic or Groq) for unlimited use.
+- **Material 3 Expressive.** Stock Jetpack Compose components via `@expo/ui`, light/dark/auto theme, six color palettes (including wallpaper-based dynamic color) and three contrast levels.
+- **Open source in the app.** Settings has Source code and GitHub stats, a Star button, and update checks against GitHub Releases.
+- **Admin panel** at `/admin`: usage analytics, subscriptions, payments, and editable pricing.
+
+## Repository layout
+
+| Path | What |
+|---|---|
+| `mobile/` | Expo (React Native) Android app, package `com.setupsworks.openwidget` |
+| `backend/` | Next.js API, Razorpay billing, admin panel, landing page (MongoDB) |
+| `packages/shared/` | Widget spec (zod schema and types) used by both |
+| `brand/`, `scripts/` | Logo sources and the icon generator (`npm run icons`) |
+
+## Quick start
+
+```bash
+npm install
+cp backend/.env.example backend/.env   # fill in the values below
+npm run dev:backend                    # API + admin on http://localhost:3000
+npm run dev:mobile                     # Expo dev server; press a for Android
+npm run typecheck                      # both workspaces
+npm run build                          # production build of the backend
+```
+
+On a physical phone set `EXPO_PUBLIC_API_URL=http://<your-LAN-ip>:3000`. The Android emulator uses `10.0.2.2` automatically. The app uses native Compose, so it needs a development build rather than Expo Go.
+
+### Environment (`backend/.env`)
+
+| Variable | Purpose |
+|---|---|
+| `MONGODB_URI`, `MONGODB_DB` | Database |
+| `NVIDIA_API_KEY`, `NVIDIA_MODEL` | Server AI for Free, Pro and top-up users |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_TOKEN` | Admin sign-in and session signing |
+| `APP_URL` | Public URL of the backend (used for Razorpay callbacks) |
+| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` | Billing |
+| `BILLING_CURRENCY` | Defaults to `INR` |
+| `DEV_FAKE_BILLING=1` | With no Razorpay keys, purchases apply instantly for testing |
+
+## Billing (Razorpay)
+
+- **Pro** is a Razorpay Subscription (monthly, auto-renewing). A plan is created on first use for the current price and reused afterwards.
+- **Top-ups** are one-time Razorpay Payment Links; credits never expire.
+- Both open Razorpay's hosted page in the browser, so no native SDK is needed.
+- Cancelling keeps Pro until the paid period ends.
+- Prices, credits per plan and per-action costs are editable in **Admin → Billing & subscriptions**. Defaults live in `backend/src/lib/plans.ts` (Free 30 credits and 6 widgets; Pro ₹399 for 1000 credits and 100 widgets; top-ups 200/₹149, 700/₹499, 2000/₹1199; chat costs 1 credit, widget 3).
+
+**Webhook setup.** In the Razorpay dashboard, go to Settings → Webhooks and add `<APP_URL>/api/billing/webhook` with the same secret as `RAZORPAY_WEBHOOK_SECRET`. Enable `payment_link.paid`, `subscription.activated`, `subscription.charged`, `subscription.cancelled`, `subscription.completed` and `subscription.halted`. Signatures are verified with HMAC-SHA256.
+
+## Updates from GitHub
+
+The app checks the latest GitHub Release on launch (can be turned off in Settings → Updates). To ship an update, bump `version` in `mobile/app.json`, build the APK, and publish a release tagged `vX.Y.Z` with the `.apk` attached. Users get a notification and the Download button opens the APK.
+
+Point the app at your fork with `EXPO_PUBLIC_GITHUB_REPO=owner/name`.
+
+## Bring your own key
+
+A user's OpenAI, Anthropic or Groq key (provider detected from its prefix) stays in the device keychain, is sent per request in `x-user-api-key`, and is never stored or logged. No credits are charged.
+
+## Known limits
+
+- **Store rules.** Google Play generally requires Play Billing for digital goods sold in the app. Razorpay suits sideloaded/GitHub distribution and web; move to Play Billing before a Play Store release.
+- **Reinstall = new device.** With no login, a subscription is tied to the device ID. Add a restore mechanism before launch.
+- Widget-count limits are enforced on the device; credits and AI are enforced on the server.
+- Rate limiting is in-memory (single instance). Use Redis or Upstash when scaling.
+- Android-only on purpose (stock Compose components).
+
+## Contributing
+
+Issues and pull requests are welcome. Run `npm run typecheck` before sending a PR.
+
+## License
+
+[MIT](LICENSE) © Setups Works
