@@ -35,7 +35,13 @@ def phone(img: str, cls="phone") -> str:
 
 FONTS = pathlib.Path(__file__).resolve().parents[2] / "backend" / "public" / "fonts"
 faces = "".join(f'@font-face{{font-family:G;font-weight:{w};src:url("{(FONTS / f).as_uri()}")}}' for w, f in ((400, "Geist_400Regular.ttf"), (600, "Geist_600SemiBold.ttf"), (700, "Geist_700Bold.ttf")))
+def lockup(size: int) -> str:
+    """Brand mark + 'OpenWidget AI' wordmark set in Geist."""
+    return (f'<span class="lock" style="height:{size}px;gap:{round(size*.2)}px"><img src="{mark}" style="height:{size}px">'
+            f'<b style="font-size:{round(size*.62)}px">OpenWidget AI</b></span>')
+
 BASE = faces + f'''
+.lock{{display:inline-flex;align-items:center}}.lock b{{font-weight:600;letter-spacing:-.02em;color:#2b2f36;white-space:nowrap}}
 *{{box-sizing:border-box;margin:0}}
 html,body{{font-family:G,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}}
 .phone{{filter:drop-shadow(0 30px 50px rgba(9,87,208,.28))}}'''
@@ -52,25 +58,24 @@ for name, kicker, head, s in SLIDES:
     render(f"screenshot-{name}", f'''<style>
 body{{width:1080px;height:1920px;overflow:hidden;background:linear-gradient(180deg,#eef3ff 0%,#dfe8ff 100%);position:relative}}
 .top{{position:absolute;left:0;right:0;top:64px;text-align:center}}
-.logo{{display:block;height:76px;margin:0 auto 36px}}
+.brandrow{{margin-bottom:36px}}
 .k{{display:inline-block;font-size:30px;font-weight:600;letter-spacing:.02em;color:{BLUE};background:#fff;border-radius:99px;padding:10px 26px}}
 h1{{margin-top:34px;font-size:104px;line-height:1.02;letter-spacing:-.04em;font-weight:700;color:#14213d}}
 .phone{{position:absolute;width:800px;left:140px;top:560px}}
 .mark{{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);height:54px;opacity:.9}}
-</style><div class="top"><img class="logo" src="{logo}"><span class="k">{kicker}</span><h1>{head}</h1></div>{phone(shot(s))}''', 1080, 1920)
+</style><div class="top"><div class="brandrow">{lockup(76)}</div><span class="k">{kicker}</span><h1>{head}</h1></div>{phone(shot(s))}''', 1080, 1920)
 
 # 1024 x 500 feature graphic.
 render("feature-graphic", f'''<style>
 body{{width:1024px;height:500px;overflow:hidden;background:linear-gradient(120deg,#f3f6ff 0%,#dbe6ff 100%);position:relative}}
-.logo{{position:absolute;left:64px;top:64px;height:64px}}
+.logo{{position:absolute;left:64px;top:60px}}
 h1{{position:absolute;left:64px;top:170px;width:520px;font-size:58px;line-height:1.04;letter-spacing:-.035em;font-weight:700;color:#14213d}}
 h1 b{{color:{BLUE}}}
 p{{position:absolute;left:66px;top:352px;width:470px;font-size:23px;line-height:1.35;color:#4a5878}}
 .pill{{position:absolute;left:66px;top:424px;font-size:19px;font-weight:600;color:{BLUE};background:#fff;border-radius:99px;padding:8px 20px}}
 .p1{{position:absolute;width:206px;left:598px;top:42px}}
 .p2{{position:absolute;width:206px;left:812px;top:42px}}
-</style><img class="logo" src="{logo}"><h1>Build your<br><b>own widget.</b></h1>
+</style><div class="logo">{lockup(64)}</div><h1>Build your<br><b>own widget.</b></h1>
 <p>Describe it and AI builds it, or start from free templates. No account needed.</p>
-<span class="pill">Free to start</span>
 {phone(shot("build"), "phone p1")}{phone(shot("widgets"), "phone p2")}''', 1024, 500)
 print("done:", sorted(p.name for p in out.glob("*.png")))
