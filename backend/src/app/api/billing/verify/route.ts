@@ -17,7 +17,7 @@ const schema = z.object({
 /** The app calls this after Razorpay's checkout succeeds. The signature proves the payment, then credits are applied (once, keyed by payment id). */
 export const POST = handle(async (req) => {
   const d = await authDevice(req);
-  rateLimit(`verify:${d._id}`, 20);
+  await rateLimit(`verify:${d._id}`, 20);
   const b = await parseBody(req, schema);
   if (!b.orderId === !b.subscriptionId) throw new HttpError(400, "Send an order or a subscription id", "bad_request");
   if (!verifyPayment({ paymentId: b.paymentId, orderId: b.orderId, subscriptionId: b.subscriptionId }, b.signature)) {

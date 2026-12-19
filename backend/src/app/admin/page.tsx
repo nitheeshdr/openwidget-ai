@@ -100,15 +100,20 @@ function Login({ onDone }: { onDone: () => void }) {
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+  const [code, setCode] = useState("");
+  const [needCode, setNeedCode] = useState(false);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);
     setErr("");
     try {
-      const r = await fetch("/api/admin/login", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ email, password }) });
+      const r = await fetch("/api/admin/login", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ email, password, code: code || undefined }) });
       const j = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(j.error ?? "Couldn’t sign in.");
+      if (!r.ok) {
+        if (j.code === "totp_required" || j.code === "totp_wrong") setNeedCode(true);
+        throw new Error(j.error ?? "Couldn’t sign in.");
+      }
       onDone();
     } catch (e) {
       setErr(e instanceof Error ? e.message : "Couldn’t sign in.");
@@ -138,6 +143,11 @@ function Login({ onDone }: { onDone: () => void }) {
               <button type="button" className="eye" aria-label={show ? "Hide password" : "Show password"} onClick={() => setShow((v) => !v)}><Icon name={show ? "visibility_off" : "visibility"} size={18} /></button>
             </span>
           </label>
+          {needCode ? (
+            <label className="ad-field">Authenticator code
+              <input inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]*" maxLength={7} required autoFocus value={code} onChange={(e) => setCode(e.target.value)} />
+            </label>
+          ) : null}
           <button className="ad-b pri lg" type="submit" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>
         </form>
       </div>

@@ -14,7 +14,7 @@ const schema = z.object({
 
 export const POST = handle(async (req) => {
   const d = await authDevice(req);
-  rateLimit(`widget:${d._id}`, 10);
+  await rateLimit(`widget:${d._id}`, 10);
   const { prompt, existing } = await parseBody(req, schema);
 
   const { result, charged } = await metered(d, "widget", byokKey(req), async (ai) => {

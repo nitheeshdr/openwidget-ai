@@ -82,6 +82,15 @@ The app reports crashes to Firebase Crashlytics and usage to Firebase Analytics.
 
 The Firebase project is `openwidget-ai-app`. Its app config `mobile/google-services.json` is not committed. For local builds, download it with `firebase apps:sdkconfig ANDROID <app-id> --project openwidget-ai-app --out mobile/google-services.json`. CI reads it from the `GOOGLE_SERVICES_JSON` secret (base64).
 
+## Security
+
+- **Rate limits** live in MongoDB, so they hold across serverless instances. Admin login allows 8 tries per 15 minutes per address.
+- **Admin sessions** are signed, expire after 8 hours, and use an `httpOnly`, `SameSite=Strict`, `__Host-` cookie. Writes made with the cookie must come from the same site. The raw `ADMIN_TOKEN` is only accepted in the `x-admin-token` header, for scripts.
+- **Two-factor for the admin** is optional: set `ADMIN_TOTP_SECRET` (base32) and add the same secret to an authenticator app. The login then asks for a 6-digit code.
+- **Headers:** HSTS, a strict Content-Security-Policy, `X-Frame-Options: DENY`, `nosniff`, a referrer policy and a permissions policy. API responses are never cached.
+- **Payments** are checked with Razorpay's signature on the server, and applied once per payment id.
+- **App:** device tokens and your own API key live in the Android keystore (SecureStore). Android backup is off, and unused storage permissions are blocked.
+
 ## Releasing
 
 Releases are built by GitHub Actions. Open **Actions → Release APK → Run workflow** and choose `patch`, `minor`, `major` or an exact version such as `1.4.0`. The workflow:

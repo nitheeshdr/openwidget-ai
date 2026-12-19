@@ -72,7 +72,14 @@ export interface SettingsDoc {
   razorpayPlans?: Record<string, string>; // "<minor amount>-<currency>" => Razorpay plan id
 }
 
+export interface LimitDoc {
+  _id: string; // "<key>:<window>"
+  count: number;
+  expireAt: Date;
+}
+
 export interface Collections {
+  limits: Collection<LimitDoc>;
   settings: Collection<SettingsDoc>;
   devices: Collection<DeviceDoc>;
   events: Collection<EventDoc>;
@@ -83,6 +90,7 @@ export interface Collections {
 export async function collections(): Promise<Collections> {
   const db = (await client()).db(process.env.MONGODB_DB ?? "openwidget");
   const c: Collections = {
+    limits: db.collection<LimitDoc>("limits"),
     settings: db.collection<SettingsDoc>("settings"),
     devices: db.collection<DeviceDoc>("devices"),
     events: db.collection<EventDoc>("events"),
@@ -99,6 +107,7 @@ export async function collections(): Promise<Collections> {
     c.usage.createIndex({ ts: -1 }),
     c.usage.createIndex({ deviceId: 1, ts: -1 }),
     c.payments.createIndex({ ts: -1 }),
+    c.limits.createIndex({ expireAt: 1 }, { expireAfterSeconds: 0 }),
   ]).then(() => undefined);
   await globalThis._indexesReady;
   return c;

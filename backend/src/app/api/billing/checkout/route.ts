@@ -31,7 +31,7 @@ async function planIdFor(amountMinor: number, currency: string, credits: number)
 
 export const POST = handle(async (req) => {
   const d = await authDevice(req);
-  rateLimit(`checkout:${d._id}`, 10);
+  await rateLimit(`checkout:${d._id}`, 10);
   const body = await parseBody(req, schema);
   if (body.kind === "subscription" && d.plan === "pro") {
     throw new HttpError(409, "You're already on Pro", "already_pro");

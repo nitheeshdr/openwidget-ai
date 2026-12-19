@@ -4,6 +4,7 @@ import { CREDIT_PERIOD_MS } from "./plans";
 import { getPricing } from "./pricing";
 import { HttpError } from "./http";
 import { refreshCredits } from "./credits";
+import { verifyTotp } from "./totp";
 
 const sha256 = (s: string) => crypto.createHash("sha256").update(s).digest("hex");
 
@@ -51,31 +52,52 @@ const eq = (a: string, b: string) => a.length === b.length && crypto.timingSafeE
 const sign = (exp: string) => crypto.createHmac("sha256", process.env.ADMIN_TOKEN ?? "").update(`admin.${exp}`).digest("hex");
 
 /** Checks the backend login (ADMIN_EMAIL / ADMIN_PASSWORD from env) and returns a 12h signed session token. */
-export function adminLogin(email: string, password: string): string {
+export function adminLogin(email: string, password: string, otp = ""): string {
   const e = process.env.ADMIN_EMAIL;
   const p = process.env.ADMIN_PASSWORD;
   const secret = process.env.ADMIN_TOKEN;
   if (!e || !p || !secret || !eq(email.trim().toLowerCase(), e.toLowerCase()) || !eq(password, p)) {
     throw new HttpError(401, "Wrong email or password", "unauthorized");
   }
-  const exp = String(Date.now() + 12 * 3600_000);
+  // Optional second factor: set ADMIN_TOTP_SECRET (base32) to require an authenticator code.
+  const totp = process.env.ADMIN_TOTP_SECRET;
+  if (totp) {
+    if (!otp.trim()) throw new HttpError(401, "Enter the 6-digit code from your authenticator app", "totp_required");
+    if (!verifyTotp(totp, otp)) throw new HttpError(401, "That code is wrong or expired", "totp_wrong");
+  }
+  const exp = String(Date.now() + ADMIN_SESSION_SECONDS * 1000);
   return `${exp}.${sign(exp)}`;
 }
 
-export const ADMIN_COOKIE = "admin_session";
-export const ADMIN_SESSION_SECONDS = 12 * 3600;
+const prod = process.env.NODE_ENV === "production";
+/** In production the "__Host-" prefix makes browsers refuse the cookie unless it is Secure, path "/" and has no Domain. */
+export const ADMIN_COOKIE = prod ? "__Host-admin_session" : "admin_session";
+export const ADMIN_SESSION_SECONDS = 8 * 3600;
+export const adminCookieOptions = { httpOnly: true, sameSite: "strict", secure: prod, path: "/" } as const;
 
 function cookieValue(req: Request, name: string) {
   const m = new RegExp(`(?:^|;\\s*)${name}=([^;]+)`).exec(req.headers.get("cookie") ?? "");
   return m ? decodeURIComponent(m[1]) : "";
 }
 
-/** Accepts the httpOnly session cookie (the admin UI) or the x-admin-token header (scripts). */
+/**
+ * Accepts the httpOnly session cookie (the admin UI) or the x-admin-token header (scripts).
+ * Cookie sessions are signed and expire; the raw token is only honoured in the header. Writes made
+ * with a cookie must come from this site (Origin check), on top of SameSite=Strict.
+ */
 export function requireAdmin(req: Request) {
-  const given = req.headers.get("x-admin-token") || cookieValue(req, ADMIN_COOKIE);
   const secret = process.env.ADMIN_TOKEN;
-  if (secret && eq(given, secret)) return; // raw token still works for scripts
-  const [exp, sig] = given.split(".");
-  if (secret && exp && sig && Number(exp) > Date.now() && eq(sig, sign(exp))) return;
+  if (!secret) throw new HttpError(401, "Sign in required", "unauthorized");
+  const header = req.headers.get("x-admin-token");
+  if (header && eq(header, secret)) return;
+  const cookie = cookieValue(req, ADMIN_COOKIE);
+  const [exp, sig] = cookie.split(".");
+  if (exp && sig && Number(exp) > Date.now() && eq(sig, sign(exp))) {
+    if (!["GET", "HEAD", "OPTIONS"].includes(req.method)) {
+      const origin = req.headers.get("origin");
+      if (!origin || new URL(origin).host !== req.headers.get("host")) throw new HttpError(403, "Cross-site request blocked", "forbidden");
+    }
+    return;
+  }
   throw new HttpError(401, "Sign in required", "unauthorized");
 }

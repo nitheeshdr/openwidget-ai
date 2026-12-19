@@ -19,7 +19,7 @@ const schema = z.object({
 /** First-party, anonymous product analytics (screen views, onboarding steps, etc). */
 export const POST = handle(async (req) => {
   const d = await authDevice(req);
-  rateLimit(`events:${d._id}`, 30);
+  await rateLimit(`events:${d._id}`, 30);
   const { events } = await parseBody(req, schema);
   const col = await collections();
   const ts = new Date();

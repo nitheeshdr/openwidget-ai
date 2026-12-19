@@ -18,7 +18,7 @@ Be concise and warm. Use short paragraphs. If the user wants a widget (a tracker
 
 export const POST = handle(async (req) => {
   const d = await authDevice(req);
-  rateLimit(`chat:${d._id}`, 20);
+  await rateLimit(`chat:${d._id}`, 20);
   const { messages } = await parseBody(req, schema);
   if (messages[messages.length - 1].role !== "user") {
     return NextResponse.json({ error: "Last message must be from the user" }, { status: 400 });
