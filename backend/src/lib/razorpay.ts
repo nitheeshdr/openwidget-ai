@@ -31,6 +31,19 @@ export function verifyWebhook(raw: string, signature: string, secret: string) {
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
+export const razorpayKeyId = () => process.env.RAZORPAY_KEY_ID ?? "";
+
+/** Checks the signature Razorpay's SDK returns after a payment: HMAC-SHA256 with the key secret. */
+export function verifyPayment(parts: { paymentId: string; orderId?: string; subscriptionId?: string }, signature: string) {
+  const secret = process.env.RAZORPAY_KEY_SECRET;
+  if (!secret) return false;
+  const body = parts.orderId ? `${parts.orderId}|${parts.paymentId}` : `${parts.paymentId}|${parts.subscriptionId}`;
+  const want = crypto.createHmac("sha256", secret).update(body).digest("hex");
+  const a = Buffer.from(want);
+  const b = Buffer.from(signature);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
 /** Cancels a subscription. atCycleEnd keeps Pro until the paid period ends. */
 export async function cancelSubscription(id: string, atCycleEnd: boolean) {
   await rzp(`/subscriptions/${id}/cancel`, "POST", { cancel_at_cycle_end: atCycleEnd ? 1 : 0 });

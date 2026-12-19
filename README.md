@@ -67,12 +67,13 @@ On a physical phone set `EXPO_PUBLIC_API_URL=http://<your-LAN-ip>:3000`. The And
 ## Billing (Razorpay)
 
 - **Pro** is a Razorpay Subscription (monthly, auto-renewing). A plan is created on first use for the current price and reused afterwards.
-- **Top-ups** are one-time Razorpay Payment Links; credits never expire.
-- Both open Razorpay's hosted page in the browser, so no native SDK is needed.
+- **Top-ups** are one-time Razorpay Orders; credits never expire.
+- The app pays with the Razorpay Android SDK (`react-native-razorpay`), then the server verifies the payment signature at `/api/billing/verify` and applies it once. The webhook is a backup if the app closes mid-payment.
+- The SDK is a native module, so it needs a development build or release build, not Expo Go. In Expo Go, or in a build made before the SDK was added, the app falls back to Razorpay's hosted page in the browser.
 - Cancelling keeps Pro until the paid period ends.
 - Prices, credits per plan and per-action costs are editable in **Admin → Billing & subscriptions**. Defaults live in `backend/src/lib/plans.ts` (Free 30 credits and 6 widgets; Pro ₹399 for 1000 credits and 100 widgets; top-ups 200/₹149, 700/₹499, 2000/₹1199; chat costs 1 credit, widget 3).
 
-**Webhook setup.** In the Razorpay dashboard, go to Settings → Webhooks and add `<APP_URL>/api/billing/webhook` with the same secret as `RAZORPAY_WEBHOOK_SECRET`. Enable `payment_link.paid`, `subscription.activated`, `subscription.charged`, `subscription.cancelled`, `subscription.completed` and `subscription.halted`. Signatures are verified with HMAC-SHA256.
+**Webhook setup.** In the Razorpay dashboard, go to Settings → Webhooks and add `<APP_URL>/api/billing/webhook` with the same secret as `RAZORPAY_WEBHOOK_SECRET`. Enable `order.paid`, `payment_link.paid`, `subscription.activated`, `subscription.charged`, `subscription.cancelled`, `subscription.completed` and `subscription.halted`. Signatures are verified with HMAC-SHA256.
 
 ## Updates from GitHub
 

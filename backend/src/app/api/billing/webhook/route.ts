@@ -1,24 +1,14 @@
 import { NextResponse } from "next/server";
 import { addTopup, setFree, setPro } from "@/lib/credits";
-import { collections, type PaymentDoc } from "@/lib/db";
+import { collections } from "@/lib/db";
+import { recordPayment } from "@/lib/payments";
 import { HttpError, handle } from "@/lib/http";
 import { verifyWebhook } from "@/lib/razorpay";
-
-async function recordPayment(doc: PaymentDoc) {
-  const { payments } = await collections();
-  try {
-    await payments.insertOne(doc);
-    return true;
-  } catch (e) {
-    if ((e as { code?: number }).code === 11000) return false; // already processed
-    throw e;
-  }
-}
 
 const date = (ts?: number | null) => (ts ? new Date(ts * 1000) : undefined);
 
 /** Razorpay dashboard → Webhooks: URL = <APP_URL>/api/billing/webhook, secret = RAZORPAY_WEBHOOK_SECRET.
- *  Events: payment_link.paid, subscription.activated, subscription.charged, subscription.cancelled, subscription.completed, subscription.halted. */
+ *  Events: payment_link.paid, order.paid, subscription.activated, subscription.charged, subscription.cancelled, subscription.completed, subscription.halted. */
 export const POST = handle(async (req) => {
   const secret = process.env.RAZORPAY_WEBHOOK_SECRET;
   const sig = req.headers.get("x-razorpay-signature");
@@ -42,6 +32,19 @@ export const POST = handle(async (req) => {
       const deviceId = link?.notes?.deviceId as string | undefined;
       const pack = link?.notes?.pack as string | undefined;
       if (!deviceId || !pay) break;
+      const { getPricing } = await import("@/lib/pricing");
+      const t = (await getPricing()).topups[pack as "s" | "m" | "l"];
+      if (!t) break;
+      const fresh = await recordPayment({ _id: pay.id, deviceId, kind: "topup", amount: pay.amount / 100, currency: pay.currency, credits: t.credits, ts: new Date() });
+      if (fresh) await addTopup(deviceId, t.credits);
+      break;
+    }
+    case "order.paid": {
+      // Backup for the in-app SDK flow, in case the app was closed before it could verify.
+      const order = event.payload.order?.entity;
+      const deviceId = order?.notes?.deviceId as string | undefined;
+      const pack = order?.notes?.pack as string | undefined;
+      if (!deviceId || !pay || order?.notes?.kind !== "topup") break;
       const { getPricing } = await import("@/lib/pricing");
       const t = (await getPricing()).topups[pack as "s" | "m" | "l"];
       if (!t) break;

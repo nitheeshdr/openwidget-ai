@@ -21,6 +21,8 @@ import React, { useState } from "react";
 import { api } from "../../api";
 import { track } from "../../analytics";
 import { ICONS } from "../../icons";
+import { BRAND } from "../../theme";
+import { hasRazorpaySdk, payWithSdk, type NativeCheckout } from "../../razorpay";
 import { useApp } from "../../state";
 import { Page, SectionTitle } from "./kit";
 
@@ -43,8 +45,12 @@ export default function Billing({ onBack }: { onBack: () => void }) {
     setBusy(id);
     track("checkout_start", { kind: body.kind });
     try {
-      const r = await api<{ url?: string; fake?: boolean }>("/api/billing/checkout", { body });
-      if (r.url) await WebBrowser.openBrowserAsync(r.url);
+      const native = hasRazorpaySdk();
+      const r = await api<{ url?: string; fake?: boolean; checkout?: NativeCheckout }>("/api/billing/checkout", { body: { ...body, native } });
+      if (r.checkout) {
+        const out = await payWithSdk(r.checkout, BRAND);
+        if (out === "paid") showToast(body.kind === "subscription" ? "You're on Pro" : "Credits added");
+      } else if (r.url) await WebBrowser.openBrowserAsync(r.url);
       await refreshMe();
       setTimeout(() => void refreshMe(), 3000); // the webhook can land just after the browser closes
       if (r.fake) showToast("Test purchase applied (dev billing)");

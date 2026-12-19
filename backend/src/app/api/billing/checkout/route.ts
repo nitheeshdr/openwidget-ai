@@ -3,14 +3,15 @@ import { z } from "zod";
 import { authDevice } from "@/lib/auth";
 import { addTopup, setPro } from "@/lib/credits";
 import { collections } from "@/lib/db";
+import { APP_NAME } from "@/lib/brand";
 import { HttpError, handle, parseBody, rateLimit } from "@/lib/http";
 import { money } from "@/lib/plans";
 import { getPricing } from "@/lib/pricing";
-import { appUrl, razorpayConfigured, rzp } from "@/lib/razorpay";
+import { appUrl, razorpayConfigured, razorpayKeyId, rzp } from "@/lib/razorpay";
 
 const schema = z.discriminatedUnion("kind", [
-  z.object({ kind: z.literal("subscription") }),
-  z.object({ kind: z.literal("topup"), pack: z.enum(["s", "m", "l"]) }),
+  z.object({ kind: z.literal("subscription"), native: z.boolean().optional() }),
+  z.object({ kind: z.literal("topup"), pack: z.enum(["s", "m", "l"]), native: z.boolean().optional() }),
 ]);
 
 /** Razorpay plans are immutable, so one is created (and remembered) per price. */
@@ -67,10 +68,25 @@ export const POST = handle(async (req) => {
       notes: { deviceId: d._id, kind: "subscription" },
     });
     await devices.updateOne({ _id: d._id }, { $set: { "subscription.razorpaySubscriptionId": sub.id, "subscription.status": d.subscription?.status ?? "created" } });
+    if (body.native) {
+      return NextResponse.json({ checkout: { keyId: razorpayKeyId(), subscriptionId: sub.id, name: APP_NAME, description: `${pro.name} · ${pro.monthlyCredits} credits a month` } });
+    }
     return NextResponse.json({ url: sub.short_url });
   }
 
   const pack = pricing.topups[body.pack];
+  if (body.native) {
+    const order = await rzp<{ id: string }>("/orders", "POST", {
+      amount: Math.round(pack.price * 100),
+      currency: pricing.currency,
+      receipt: `t_${Date.now().toString(36)}`,
+      notes: { deviceId: d._id, kind: "topup", pack: body.pack },
+    });
+    return NextResponse.json({
+      checkout: { keyId: razorpayKeyId(), orderId: order.id, amount: Math.round(pack.price * 100), currency: pricing.currency, name: APP_NAME, description: `${pack.credits} AI credits` },
+    });
+  }
+
   const link = await rzp<{ short_url: string }>("/payment_links", "POST", {
     amount: Math.round(pack.price * 100),
     currency: pricing.currency,
