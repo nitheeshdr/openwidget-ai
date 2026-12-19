@@ -99,8 +99,10 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add mobile/app.json
           git commit -m "Release v${{ steps.v.outputs.version }} (versionCode ${{ steps.v.outputs.code }})"
+          # main may have moved while the build ran: replay the version bump on top of it
+          git pull --rebase origin main
           git tag "v${{ steps.v.outputs.version }}"
-          git push origin HEAD "v${{ steps.v.outputs.version }}"
+          git push origin HEAD:main "v${{ steps.v.outputs.version }}"
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
