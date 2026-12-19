@@ -149,6 +149,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (loaded.current) void AsyncStorage.setItem(K.chat, JSON.stringify(chat.slice(-60)));
   }, [chat]);
 
+  // Stable identities: screens save history from effects, so these must not change when history does.
+  const saveHistory = useCallback((item: HistoryItem) => {
+    setHistory((h) => {
+      const rest = h.filter((x) => x.id !== item.id);
+      const same = rest.filter((x) => x.kind === item.kind).sort((a, b) => b.ts - a.ts).slice(0, HISTORY_CAP - 1);
+      return [item, ...same, ...rest.filter((x) => x.kind !== item.kind)];
+    });
+  }, []);
+  const deleteHistory = useCallback((id: string) => setHistory((h) => h.filter((x) => x.id !== id)), []);
+  const clearHistory = useCallback((kind: HistoryItem["kind"]) => setHistory((h) => h.filter((x) => x.kind !== kind)), []);
+
   const persistSettings = useCallback((patch: object) => {
     void AsyncStorage.getItem(K.settings).then((s) =>
       AsyncStorage.setItem(K.settings, JSON.stringify({ ...(s ? JSON.parse(s) : {}), ...patch })),
@@ -252,14 +263,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       },
       togglePin: (id) => setWidgets((w) => w.map((x) => (x.id === id ? { ...x, pinned: !x.pinned } : x))),
       history,
-      saveHistory: (item) =>
-        setHistory((h) => {
-          const rest = h.filter((x) => x.id !== item.id);
-          const same = rest.filter((x) => x.kind === item.kind).sort((a, b) => b.ts - a.ts).slice(0, HISTORY_CAP - 1);
-          return [item, ...same, ...rest.filter((x) => x.kind !== item.kind)];
-        }),
-      deleteHistory: (id) => setHistory((h) => h.filter((x) => x.id !== id)),
-      clearHistory: (kind) => setHistory((h) => h.filter((x) => x.kind !== kind)),
+      saveHistory,
+      deleteHistory,
+      clearHistory,
       chat,
       setChat,
       settingsTarget,
@@ -296,7 +302,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         setTab(0);
       },
     }),
-    [ready, onboarded, settingsTarget, themeMode, palette, contrast, autoUpdate, update, checkUpdate, analytics, me, byok, byokStored, widgets, chat, history, tab, draft, toast, refreshMe, persistSettings, showToast, goTab],
+    [ready, onboarded, settingsTarget, themeMode, palette, contrast, autoUpdate, update, checkUpdate, analytics, me, byok, byokStored, widgets, chat, history, saveHistory, deleteHistory, clearHistory, tab, draft, toast, refreshMe, persistSettings, showToast, goTab],
   );
 
   return <AppCtx.Provider value={value}>{children}</AppCtx.Provider>;
