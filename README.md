@@ -64,6 +64,18 @@ On a physical phone set `EXPO_PUBLIC_API_URL=http://<your-LAN-ip>:3000`. The And
 | `BILLING_CURRENCY` | Defaults to `INR` |
 | `DEV_FAKE_BILLING=1` | With no Razorpay keys, purchases apply instantly for testing |
 
+## Deploying the backend (Vercel)
+
+The backend deploys to Vercel from the repository root (the project's root directory is `backend`):
+
+```
+vercel link --project openwidget-ai
+vercel env add MONGODB_URI production   # and the other variables from backend/.env.example
+vercel deploy --prod
+```
+
+Do not set `DEV_FAKE_BILLING` in production. In MongoDB Atlas, allow connections from anywhere (Network Access → `0.0.0.0/0`), because Vercel has no fixed IPs.
+
 ## Releasing
 
 Releases are built by GitHub Actions. Open **Actions → Release APK → Run workflow** and choose `patch`, `minor`, `major` or an exact version such as `1.4.0`. The workflow:
