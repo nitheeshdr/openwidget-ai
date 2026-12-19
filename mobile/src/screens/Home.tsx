@@ -1,6 +1,7 @@
 import {
   Box,
   Column,
+  FilledTonalIconButton,
   FilterChip,
   Icon,
   LazyColumn,
@@ -36,7 +37,12 @@ const FILTERS: { v: Filter; label: string }[] = [
 const sizeOf = (w: StoredWidget) => w.spec.size ?? "medium";
 
 /** Pairs consecutive small widgets into one row; everything else gets its own row. */
-function toRows(ws: StoredWidget[]): StoredWidget[][] {
+function toRows(ws: StoredWidget[], grid = false): StoredWidget[][] {
+  if (grid) {
+    const out: StoredWidget[][] = [];
+    for (let i = 0; i < ws.length; i += 2) out.push(ws.slice(i, i + 2));
+    return out;
+  }
   const small = (w?: StoredWidget) => !!w && sizeOf(w) === "small";
   const rows: StoredWidget[][] = [];
   for (let i = 0; i < ws.length; i++) {
@@ -53,6 +59,7 @@ function Content() {
   const { widgets, goTab, setDraft, removeWidget, restoreWidget, duplicateWidget, togglePin, patchWidgetState, me, showToast } = useApp();
   const [sel, setSel] = useState<StoredWidget | null>(null);
   const [filter, setFilter] = useState<Filter>("all");
+  const [grid, setGrid] = useState(false);
   const max = me?.maxWidgets ?? 6;
   const sorted = [...widgets].sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned) || b.createdAt - a.createdAt);
   const shown = sorted.filter((w) => (filter === "all" ? true : filter === "pinned" ? !!w.pinned : sizeOf(w) === filter));
@@ -81,6 +88,16 @@ function Content() {
                 <Text color={colors.onSurfaceVariant} style={{ typography: "labelMedium" }}>{`${widgets.length} of ${max} used`}</Text>
               </Column>
             </TopAppBar.Title>
+            <TopAppBar.Actions>
+              <Row horizontalArrangement={{ spacedBy: 4 }}>
+                <FilledTonalIconButton onClick={() => setGrid(false)} colors={!grid ? undefined : { containerColor: "#00000000", contentColor: colors.onSurfaceVariant }}>
+                  <Icon source={ICONS.viewList} contentDescription="List view" />
+                </FilledTonalIconButton>
+                <FilledTonalIconButton onClick={() => setGrid(true)} colors={grid ? undefined : { containerColor: "#00000000", contentColor: colors.onSurfaceVariant }}>
+                  <Icon source={ICONS.gridView} contentDescription="Grid view" />
+                </FilledTonalIconButton>
+              </Row>
+            </TopAppBar.Actions>
           </TopAppBar>
 
           <LazyColumn modifiers={[fillMaxWidth(), weight(1)]} verticalArrangement={{ spacedBy: 12 }} contentPadding={{ start: 16, end: 16, top: 4, bottom: 130 }}>
@@ -121,12 +138,12 @@ function Content() {
             ) : shown.length === 0 ? (
               <Text color={colors.onSurfaceVariant} modifiers={[paddingAll(12)]}>Nothing matches this filter.</Text>
             ) : (
-              toRows(shown).map((row) => (
+              toRows(shown, grid).map((row) => (
                 <Row key={row[0].id} horizontalArrangement={{ spacedBy: 12 }} modifiers={[fillMaxWidth()]}>
                   {row.map((w) => (
                     <WidgetCard key={w.id} widget={w} modifiers={[weight(1)]} onChange={(fn) => patchWidgetState(w.id, fn)} onLongClick={() => setSel(w)} />
                   ))}
-                  {row.length === 1 && sizeOf(row[0]) === "small" ? <Spacer modifiers={[weight(1)]} /> : null}
+                  {row.length === 1 && (grid || sizeOf(row[0]) === "small") ? <Spacer modifiers={[weight(1)]} /> : null}
                 </Row>
               ))
             )}
