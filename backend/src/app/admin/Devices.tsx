@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Card, Empty, Header, Pill, day, inr, when, type Api } from "./kit";
+import { Card, Empty, Header, Pill, day, money, when, type Api } from "./kit";
 
 export default function Devices({ api }: { api: Api }) {
   const [list, setList] = useState<any[]>([]);
@@ -121,7 +121,7 @@ function Drawer({ id, api, onClose, onChanged }: { id: string; api: Api; onClose
             </Card>
             <Card title="Payments">
               {d.payments.length ? (
-                <table className="ad-tbl"><tbody>{d.payments.map((p: any) => (<tr key={p._id}><td>{when(p.ts)}</td><td>{p.kind}</td><td>{inr(p.amount ?? p.amountUsd, p.currency)}</td></tr>))}</tbody></table>
+                <table className="ad-tbl"><tbody>{d.payments.map((p: any) => (<tr key={p._id}><td>{when(p.ts)}</td><td>{p.kind}</td><td>{money(p.amount ?? p.amountUsd, p.currency)}</td></tr>))}</tbody></table>
               ) : <Empty>No payments.</Empty>}
             </Card>
             <Card title="Recent AI usage">

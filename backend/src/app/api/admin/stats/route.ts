@@ -67,14 +67,14 @@ export const GET = handle(async (req) => {
     payments
       .aggregate([
         { $match: { ts: { $gte: since(30) } } },
-        { $group: { _id: dayFmt, usd: { $sum: { $ifNull: ["$amount", "$amountUsd"] } } } },
+        { $group: { _id: dayFmt, amount: { $sum: { $ifNull: ["$amount", "$amountUsd"] } } } },
         { $sort: { _id: 1 } },
       ])
       .toArray(),
     payments
       .aggregate([
         { $match: { ts: { $gte: since(30) } } },
-        { $group: { _id: "$kind", usd: { $sum: { $ifNull: ["$amount", "$amountUsd"] } }, n: { $sum: 1 } } },
+        { $group: { _id: "$kind", amount: { $sum: { $ifNull: ["$amount", "$amountUsd"] } }, n: { $sum: 1 } } },
       ])
       .toArray(),
     devices.aggregate([{ $group: { _id: "$platform", n: { $sum: 1 } } }]).toArray(),

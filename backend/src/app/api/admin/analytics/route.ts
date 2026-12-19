@@ -43,9 +43,9 @@ export const GET = handle(async (req) => {
   const paySum = async (a: Date, b?: Date) =>
     (
       await payments
-        .aggregate([{ $match: range("ts", a, b) }, { $group: { _id: null, usd: { $sum: { $ifNull: ["$amount", "$amountUsd"] } }, n: { $sum: 1 }, payers: { $addToSet: "$deviceId" } } }])
+        .aggregate([{ $match: range("ts", a, b) }, { $group: { _id: null, amount: { $sum: { $ifNull: ["$amount", "$amountUsd"] } }, n: { $sum: 1 }, payers: { $addToSet: "$deviceId" } } }])
         .toArray()
-    )[0] ?? { usd: 0, n: 0, payers: [] as string[] };
+    )[0] ?? { amount: 0, n: 0, payers: [] as string[] };
 
   const [
     totalDevices, proDevices, newCur, newPrev, actCur, actPrev, useCur, usePrev, payCur, payPrev,
@@ -86,7 +86,7 @@ export const GET = handle(async (req) => {
         },
       ])
       .toArray(),
-    payments.aggregate([{ $match: range("ts", from) }, { $group: { _id: dayOf("ts"), usd: { $sum: { $ifNull: ["$amount", "$amountUsd"] } }, n: { $sum: 1 } } }]).toArray(),
+    payments.aggregate([{ $match: range("ts", from) }, { $group: { _id: dayOf("ts"), amount: { $sum: { $ifNull: ["$amount", "$amountUsd"] } }, n: { $sum: 1 } } }]).toArray(),
     events.aggregate([{ $match: range("ts", from) }, { $group: { _id: { dow: { $dayOfWeek: "$ts" }, h: { $hour: "$ts" } }, n: { $sum: 1 } } }]).toArray(),
     events.aggregate([{ $match: range("ts", from) }, { $group: { _id: { t: "$type", d: "$deviceId" } } }, { $group: { _id: "$_id.t", n: { $sum: 1 } } }]).toArray(),
     payments.aggregate([{ $group: { _id: "$deviceId" } }, { $count: "n" }]).toArray(),
@@ -135,7 +135,7 @@ export const GET = handle(async (req) => {
     events.aggregate([{ $match: range("ts", new Date(now - 90 * DAY)) }, { $group: { _id: "$deviceId", last: { $max: "$ts" } } }]).toArray(),
     devices.aggregate([{ $group: { _id: null, topup: { $sum: "$topupCredits" }, monthly: { $sum: "$monthlyCredits" } } }]).toArray(),
     devices.countDocuments({ plan: "free", $expr: { $lte: [{ $add: ["$monthlyCredits", "$topupCredits"] }, 3] } }),
-    payments.aggregate([{ $match: range("ts", from) }, { $group: { _id: "$kind", usd: { $sum: { $ifNull: ["$amount", "$amountUsd"] } }, n: { $sum: 1 } } }]).toArray(),
+    payments.aggregate([{ $match: range("ts", from) }, { $group: { _id: "$kind", amount: { $sum: { $ifNull: ["$amount", "$amountUsd"] } }, n: { $sum: 1 } } }]).toArray(),
   ]);
 
   // Rolling retention: share of a cohort whose last activity is >= N days after install.
@@ -172,8 +172,10 @@ export const GET = handle(async (req) => {
   );
   const activeSeries = fill(activeByDay, days, ["n"]);
 
+  const currency = (await getPricing()).currency;
   return NextResponse.json({
     days,
+    currency,
     kpi: {
       totalDevices,
       proDevices,
@@ -185,19 +187,19 @@ export const GET = handle(async (req) => {
       activeDevices: { cur: actCur, prev: actPrev },
       aiCalls: { cur: useCur.calls, prev: usePrev.calls },
       tokens: { cur: useCur.tokens, prev: usePrev.tokens },
-      revenue: { cur: payCur.usd, prev: payPrev.usd },
+      revenue: { cur: payCur.amount, prev: payPrev.amount },
       payers: { cur: payCur.payers.length, prev: payPrev.payers.length },
       byokShare: useCur.calls ? Math.round((useCur.byok / useCur.calls) * 1000) / 10 : 0,
       conversion: totalDevices ? Math.round(((payers[0]?.n ?? 0) / totalDevices) * 1000) / 10 : 0,
       mrr: Math.round(proDevices * (await getPricing()).plans.pro.price * 100) / 100,
-      arpu: Math.round((payCur.usd / Math.max(actCur, 1)) * 100) / 100,
+      arpu: Math.round((payCur.amount / Math.max(actCur, 1)) * 100) / 100,
       creditsOutstanding: credits[0] ?? { topup: 0, monthly: 0 },
       lowCredit,
     },
     series: {
       growth: fill(newByDay, days, ["n"]).map((r, i) => ({ ...r, active: Number(activeSeries[i].n) })),
       ai: fill(usageByDay, days, ["calls", "tokensIn", "tokensOut", "byok", "chat", "widget"]),
-      revenue: fill(revenueByDay, days, ["usd", "n"]),
+      revenue: fill(revenueByDay, days, ["amount", "n"]),
     },
     retention: { overall: retOf(cohort), cohorts },
     funnel,

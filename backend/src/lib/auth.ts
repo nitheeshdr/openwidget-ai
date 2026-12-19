@@ -62,8 +62,17 @@ export function adminLogin(email: string, password: string): string {
   return `${exp}.${sign(exp)}`;
 }
 
+export const ADMIN_COOKIE = "admin_session";
+export const ADMIN_SESSION_SECONDS = 12 * 3600;
+
+function cookieValue(req: Request, name: string) {
+  const m = new RegExp(`(?:^|;\\s*)${name}=([^;]+)`).exec(req.headers.get("cookie") ?? "");
+  return m ? decodeURIComponent(m[1]) : "";
+}
+
+/** Accepts the httpOnly session cookie (the admin UI) or the x-admin-token header (scripts). */
 export function requireAdmin(req: Request) {
-  const given = req.headers.get("x-admin-token") ?? "";
+  const given = req.headers.get("x-admin-token") || cookieValue(req, ADMIN_COOKIE);
   const secret = process.env.ADMIN_TOKEN;
   if (secret && eq(given, secret)) return; // raw token still works for scripts
   const [exp, sig] = given.split(".");

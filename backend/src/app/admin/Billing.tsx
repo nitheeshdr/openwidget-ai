@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Card, Empty, Header, Pill, SYM, Stat, day, inr, when, type Api } from "./kit";
+import { Card, Empty, Header, Pill, SYM, Stat, day, money, when, type Api } from "./kit";
 
 type Pricing = {
   currency: string;
@@ -68,9 +68,9 @@ export default function Billing({ api }: { api: Api }) {
           {tab === "subs" && (
             <>
               <div className="ad-grid">
-                <Stat label="Monthly recurring" value={inr(data.mrr, cur)} />
+                <Stat label="Monthly recurring" value={money(data.mrr, cur)} />
                 <Stat label="Active Pro" value={data.subscribers.filter((s: any) => s.plan === "pro").length} />
-                {data.totals.map((t: any) => <Stat key={t._id} label={`${t._id} · 30 days (${t.n})`} value={inr(t.amount, cur)} />)}
+                {data.totals.map((t: any) => <Stat key={t._id} label={`${t._id} · 30 days (${t.n})`} value={money(t.amount, cur)} />)}
               </div>
               <Card>
                 <div className="ad-scroll">
@@ -103,7 +103,7 @@ export default function Billing({ api }: { api: Api }) {
                   <tbody>
                     {data.payments.map((p: any) => (
                       <tr key={p._id}>
-                        <td>{when(p.ts)}</td><td>{p.kind}</td><td>{inr(p.amount ?? p.amountUsd, p.currency ?? "USD")}</td><td>{p.credits ?? "–"}</td>
+                        <td>{when(p.ts)}</td><td>{p.kind}</td><td>{money(p.amount ?? p.amountUsd, p.currency ?? "USD")}</td><td>{p.credits ?? "–"}</td>
                         <td className="ad-mono">{p.deviceId.slice(0, 8)}…</td><td className="ad-mono">{p._id}</td>
                       </tr>
                     ))}

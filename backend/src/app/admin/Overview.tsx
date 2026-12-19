@@ -1,55 +1,66 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Bars, Card, Header, Stat, inr, type Api } from "./kit";
+import { useState } from "react";
+import { Area, Card, Empty, Header, Range, Stat, day, money, short, useAnalytics, when, type Api } from "./kit";
 
-export default function Overview({ api }: { api: Api }) {
-  const [s, setS] = useState<any>(null);
-  const [err, setErr] = useState("");
-  const load = () => api("/api/admin/stats").then(setS).catch((e) => setErr(e.message));
-  useEffect(() => void load(), []); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const t = s?.totals;
-  const rev = s?.revenueTotals?.reduce((a: number, r: any) => a + (r.usd ?? 0), 0) ?? 0;
-  const byok = s?.byokShare?.find((b: any) => b._id)?.n ?? 0;
-  const ai = s?.byokShare?.reduce((a: number, b: any) => a + b.n, 0) ?? 0;
+export default function Overview({ api, go }: { api: Api; go: (view: string) => void }) {
+  const [days, setDays] = useState(30);
+  const { data: a, err, reload } = useAnalytics(api, days);
+  const k = a?.kpi;
+  const cur = a?.currency ?? "INR";
+  const col = (rows: any[], key: string) => rows.map((r) => Number(r[key]) || 0);
 
   return (
     <>
-      <Header title="Overview" sub="Last 30 days unless noted">
-        <button className="ad-b sec" onClick={load}>Refresh</button>
+      <Header title="Overview" sub="How the app is doing">
+        <Range days={days} onChange={setDays} />
+        <button className="ad-b sec" onClick={reload}>Refresh</button>
       </Header>
       {err ? <div className="ad-err">{err}</div> : null}
-      {!s ? <p className="ad-none">Loading…</p> : (
+      {!a ? <p className="ad-none">Loading…</p> : (
         <>
+          {k.lowCredit > 0 ? (
+            <div className="ad-note">
+              <span><b>{k.lowCredit}</b> free {k.lowCredit === 1 ? "device is" : "devices are"} almost out of credits, likely buyers.</span>
+              <button className="ad-b sec" style={{ marginLeft: "auto" }} onClick={() => go("devices")}>View devices</button>
+            </div>
+          ) : null}
           <div className="ad-grid">
-            <Stat label="Devices" value={t.devices} />
-            <Stat label="Active today" value={t.dau} />
-            <Stat label="Active 7 days" value={t.wau} />
-            <Stat label="Active 30 days" value={t.mau} />
-            <Stat label="Pro subscribers" value={t.pro} />
-            <Stat label="Revenue" value={inr(rev)} />
-            <Stat label="Own-key AI calls" value={ai ? `${Math.round((byok / ai) * 100)}%` : "–"} />
+            <Stat label="Devices" value={k.totalDevices.toLocaleString()} delta={k.newDevices} spark={col(a.series.growth, "n")} />
+            <Stat label={`Active (${days} days)`} value={k.activeDevices.cur.toLocaleString()} delta={k.activeDevices} spark={col(a.series.growth, "active")} />
+            <Stat label="AI calls" value={k.aiCalls.cur.toLocaleString()} delta={k.aiCalls} spark={col(a.series.ai, "calls")} />
+            <Stat label="Revenue" value={money(k.revenue.cur, cur)} delta={k.revenue} spark={col(a.series.revenue, "amount")} />
+            <Stat label="Monthly recurring" value={money(k.mrr, cur)} />
+            <Stat label="Pro subscribers" value={k.proDevices} />
           </div>
-          <div className="ad-grid wide">
-            <Card title="New devices (14 days)"><Bars rows={s.newByDay} value={(r) => r.n ?? 0} label={(r) => r._id} /></Card>
-            <Card title="Daily active (14 days)"><Bars rows={s.activeByDay} value={(r) => r.n ?? 0} label={(r) => r._id} /></Card>
-            <Card title="AI calls (14 days)"><Bars rows={s.usageByDay} value={(r) => r.calls ?? 0} label={(r) => r._id} /></Card>
-            <Card title="Revenue (30 days)"><Bars rows={s.revenueByDay} value={(r) => r.usd ?? 0} label={(r) => r._id} /></Card>
+
+          <div className="ad-grid two">
+            <Card title="Growth" sub="New and active devices per day">
+              <Area rows={a.series.growth} x={(r) => short(r.day)} series={[{ key: "active", label: "Active" }, { key: "n", label: "New", dim: true }]} />
+            </Card>
+            <Card title="Revenue" sub="Per day">
+              <Area rows={a.series.revenue} x={(r) => short(r.day)} series={[{ key: "amount", label: "Revenue" }]} fmt={(n) => money(n, cur)} />
+            </Card>
           </div>
+
           <div className="ad-grid wide">
-            <Card title="Top events (7 days)">
-              <div className="ad-kv">{s.eventsByType.map((e: any) => (<><span key={e._id}>{e._id}</span><span>{e.n}</span></>))}</div>
-              {!s.eventsByType.length ? <p className="ad-none">No events yet</p> : null}
+            <Card title="Recent payments" action={<button className="ad-b sec" onClick={() => go("billing")}>All</button>}>
+              {a.recentPayments.length ? (
+                <table className="ad-tbl"><tbody>
+                  {a.recentPayments.slice(0, 6).map((p: any) => (
+                    <tr key={p._id}><td>{day(p.ts)}</td><td>{p.kind}</td><td style={{ textAlign: "right" }}>{money(p.amount ?? p.amountUsd, p.currency ?? "USD")}</td></tr>
+                  ))}
+                </tbody></table>
+              ) : <Empty>No payments yet.</Empty>}
             </Card>
-            <Card title="AI usage (30 days)">
-              {s.usageTotals.map((u: any) => (
-                <p key={u._id} style={{ fontSize: 13.5, marginBottom: 6 }}><b>{u._id}</b> · {u.calls} calls · {(u.tokensIn ?? 0).toLocaleString()} in / {(u.tokensOut ?? 0).toLocaleString()} out · {u.credits} credits</p>
-              ))}
-              {!s.usageTotals.length ? <p className="ad-none">No usage yet</p> : null}
-            </Card>
-            <Card title="Platforms">
-              <div className="ad-kv">{s.platforms.map((p: any) => (<><span key={String(p._id)}>{p._id ?? "unknown"}</span><span>{p.n}</span></>))}</div>
+            <Card title="Recent activity">
+              {a.recentEvents.length ? (
+                <table className="ad-tbl"><tbody>
+                  {a.recentEvents.slice(0, 6).map((e: any, i: number) => (
+                    <tr key={i}><td>{e.type}</td><td className="ad-mono">{String(e.deviceId).slice(0, 8)}</td><td style={{ textAlign: "right", color: "var(--ink-4)" }}>{when(e.ts)}</td></tr>
+                  ))}
+                </tbody></table>
+              ) : <Empty>No events yet.</Empty>}
             </Card>
           </div>
         </>
