@@ -68,6 +68,7 @@ export interface SettingsDoc {
   plans?: Partial<Record<"free" | "pro", { monthlyCredits?: number; price?: number; maxWidgets?: number }>>;
   topups?: Partial<Record<"s" | "m" | "l", { credits?: number; price?: number }>>;
   costs?: { chat?: number; widget?: number };
+  features?: Partial<Record<"subscription" | "topup" | "byok", boolean>>;
   razorpayPlans?: Record<string, string>; // "<minor amount>-<currency>" => Razorpay plan id
 }
 

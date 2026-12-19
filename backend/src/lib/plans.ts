@@ -28,7 +28,16 @@ export interface Pricing {
   plans: Record<PlanId, { name: string; monthlyCredits: number; price: number; maxWidgets: number }>;
   topups: Record<TopupId, { credits: number; price: number }>;
   costs: { chat: number; widget: number };
+  /** Admin switches: which ways of paying for AI are offered in the app. */
+  features: Features;
 }
+
+export interface Features {
+  subscription: boolean;
+  topup: boolean;
+  byok: boolean;
+}
+export const FEATURES: Features = { subscription: true, topup: true, byok: true };
 
 const SYMBOL: Record<string, string> = { INR: "₹", USD: "$", EUR: "€", GBP: "£" };
 export const money = (amount: number, currency = CURRENCY) => `${SYMBOL[currency] ?? currency + " "}${Number.isInteger(amount) ? amount : amount.toFixed(2)}`;

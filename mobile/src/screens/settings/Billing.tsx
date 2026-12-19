@@ -36,6 +36,7 @@ export default function Billing({ onBack }: { onBack: () => void }) {
   const pricing = me?.pricing;
   const money = (n?: number) => (n === undefined ? "–" : `${SYMBOL[pricing?.currency ?? "INR"] ?? ""}${n}`);
   const [confirmCancel, setConfirmCancel] = useState(false);
+  const feat = pricing?.features ?? { subscription: true, topup: true, byok: true };
   const quota = pricing && me ? pricing.plans[me.plan].monthlyCredits : 1;
 
   const buy = async (id: string, body: Checkout) => {
@@ -126,6 +127,8 @@ export default function Billing({ onBack }: { onBack: () => void }) {
         </Column>
       </Card>
 
+      {feat.subscription ? (
+        <>
       <SectionTitle>Choose a plan</SectionTitle>
       <Row horizontalArrangement={{ spacedBy: 10 }} modifiers={[fillMaxWidth()]}>
         {plan("free")}
@@ -153,7 +156,10 @@ export default function Billing({ onBack }: { onBack: () => void }) {
           <Text>{busy === "sub" ? "Opening…" : `Go Pro · ${money(pricing?.plans.pro.price)}/month`}</Text>
         </Button>
       )}
-
+        </>
+      ) : null}
+      {feat.topup ? (
+        <>
       <SectionTitle>Top up</SectionTitle>
       <Row horizontalArrangement={{ spacedBy: 10 }} modifiers={[fillMaxWidth()]}>
         {(["s", "m", "l"] as const).map((p) => (
@@ -168,7 +174,10 @@ export default function Billing({ onBack }: { onBack: () => void }) {
           </Card>
         ))}
       </Row>
-
+        </>
+      ) : null}
+      {feat.byok ? (
+        <>
       <SectionTitle>Your own API key</SectionTitle>
       <OutlinedCard modifiers={[fillMaxWidth()]}>
         <Column verticalArrangement={{ spacedBy: 8 }} modifiers={[fillMaxWidth(), paddingAll(16)]}>
@@ -194,6 +203,8 @@ export default function Billing({ onBack }: { onBack: () => void }) {
           )}
         </Column>
       </OutlinedCard>
+        </>
+      ) : null}
       {confirmCancel ? (
         <AlertDialog onDismissRequest={() => setConfirmCancel(false)}>
           <AlertDialog.Title>

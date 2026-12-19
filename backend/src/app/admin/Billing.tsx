@@ -8,7 +8,10 @@ type Pricing = {
   plans: { free: { monthlyCredits: number; maxWidgets: number }; pro: { monthlyCredits: number; maxWidgets: number; price: number } };
   topups: Record<"s" | "m" | "l", { credits: number; price: number }>;
   costs: { chat: number; widget: number };
+  features: { subscription: boolean; topup: boolean; byok: boolean };
 };
+const FEATURE_LABEL = { subscription: "Subscription", topup: "Top-ups", byok: "Bring your own key" } as const;
+const FEATURE_HINT = { subscription: "Show the Pro plan and let people subscribe.", topup: "Show credit packs people can buy.", byok: "Let people use their own API key instead of credits." } as const;
 const TABS = [["subs", "Subscriptions"], ["pay", "Payments"], ["price", "Pricing"], ["rzp", "Razorpay"]] as const;
 
 export default function Billing({ api }: { api: Api }) {
@@ -33,6 +36,17 @@ export default function Billing({ api }: { api: Api }) {
     try {
       await api(`/api/admin/devices/${id}`, { method: "POST", body: JSON.stringify({ action: "revoke_pro" }) });
       setMsg({ ok: true, text: "Subscription cancelled" });
+      await load();
+    } catch (e) {
+      setMsg({ ok: false, text: (e as Error).message });
+    }
+  };
+  const flip = async (k: keyof Pricing["features"]) => {
+    if (!data) return;
+    const next = !data.pricing.features[k];
+    try {
+      await api("/api/admin/billing/pricing", { method: "POST", body: JSON.stringify({ features: { [k]: next } }) });
+      setMsg({ ok: true, text: `${FEATURE_LABEL[k]} turned ${next ? "on" : "off"}. The app picks it up on next refresh.` });
       await load();
     } catch (e) {
       setMsg({ ok: false, text: (e as Error).message });
@@ -111,6 +125,19 @@ export default function Billing({ api }: { api: Api }) {
                 </table>
               </div>
               {!data.payments.length ? <Empty>No payments yet.</Empty> : null}
+            </Card>
+          )}
+
+          {tab === "price" && (
+            <Card title="Ways to pay for AI">
+              <div className="ad-sws">
+                {(["subscription", "topup", "byok"] as const).map((k) => (
+                  <label key={k} className="ad-swrow">
+                    <span><b>{FEATURE_LABEL[k]}</b><small>{FEATURE_HINT[k]}</small></span>
+                    <button type="button" role="switch" aria-checked={data.pricing.features[k]} aria-label={FEATURE_LABEL[k]} className={`ad-sw${data.pricing.features[k] ? " on" : ""}`} onClick={() => void flip(k)} />
+                  </label>
+                ))}
+              </div>
             </Card>
           )}
 

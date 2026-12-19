@@ -47,6 +47,7 @@ export interface Me {
     plans: Record<"free" | "pro", { name: string; monthlyCredits: number; price: number; maxWidgets: number }>;
     topups: Record<"s" | "m" | "l", { credits: number; price: number }>;
     costs: { chat: number; widget: number };
+    features?: { subscription: boolean; topup: boolean; byok: boolean };
   };
 }
 

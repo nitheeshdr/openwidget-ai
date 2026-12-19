@@ -3,6 +3,7 @@ import { collections, type DeviceDoc } from "./db";
 import { COSTS, type AiKind } from "./plans";
 import { refundCredits, spendCredits } from "./credits";
 import { HttpError } from "./http";
+import { getPricing } from "./pricing";
 
 export type Provider = "nvidia" | "openai" | "anthropic" | "groq";
 export interface Ai {
@@ -108,6 +109,7 @@ export async function metered<T>(
   user: Ai | null,
   run: (ai: Ai) => Promise<{ result: T; usage: Usage }>,
 ): Promise<{ result: T; charged: number }> {
+  if (user && !(await getPricing()).features.byok) throw new HttpError(403, "Bringing your own key is turned off right now", "feature_off");
   const ai = user ?? serverAi();
   if (!ai) {
     throw new HttpError(503, "AI isn't configured on the server yet. Add your own API key in Settings.", "no_ai");

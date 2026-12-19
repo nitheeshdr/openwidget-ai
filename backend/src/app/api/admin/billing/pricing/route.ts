@@ -16,6 +16,7 @@ const schema = z.object({
     l: z.object({ credits: n, price: n }).partial(),
   }).partial().optional(),
   costs: z.object({ chat: n, widget: n }).partial().optional(),
+  features: z.object({ subscription: z.boolean(), topup: z.boolean(), byok: z.boolean() }).partial().optional(),
 });
 
 /** Edit plan prices, credit allowances and per-action costs. Takes effect for new purchases right away. */

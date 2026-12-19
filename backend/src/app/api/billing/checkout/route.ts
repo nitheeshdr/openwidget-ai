@@ -36,6 +36,9 @@ export const POST = handle(async (req) => {
     throw new HttpError(409, "You're already on Pro", "already_pro");
   }
   const pricing = await getPricing();
+  if (!pricing.features[body.kind === "subscription" ? "subscription" : "topup"]) {
+    throw new HttpError(403, body.kind === "subscription" ? "Subscriptions are turned off right now" : "Top-ups are turned off right now", "feature_off");
+  }
   const { devices, payments } = await collections();
 
   // Dev shortcut so the whole flow is testable without Razorpay keys.

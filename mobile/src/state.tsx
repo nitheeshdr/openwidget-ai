@@ -80,7 +80,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [update, setUpdate] = useState<ReleaseInfo | null>(null);
   const [analytics, setAnalyticsState] = useState(true);
   const [me, setMe] = useState<Me | null>(null);
-  const [byok, setByok] = useState<string | null>(null);
+  const feat = me?.pricing.features;
+  const [byokStored, setByok] = useState<string | null>(null);
+  const byok = feat && feat.byok === false ? null : byokStored; // the admin can switch bring-your-own-key off
   const [widgets, setWidgets] = useState<StoredWidget[]>([]);
   const [chat, setChat] = useState<ChatMsg[]>([]);
   const [tab, setTab] = useState(0);
@@ -213,8 +215,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         const max = me?.maxWidgets ?? 6;
         if (widgets.length >= max) {
           setToast({
-            msg: `Your plan holds ${max} widgets. Go Pro for more.`,
-            action: { label: "See plans", run: () => { setSettingsTarget("billing"); setTab(2); } },
+            msg: `Your plan holds ${max} widgets. ${feat && feat.subscription === false ? "" : "Go Pro for more."}`,
+            action: feat && feat.subscription === false ? undefined : { label: "See plans", run: () => { setSettingsTarget("billing"); setTab(2); } },
           });
           return false;
         }
@@ -231,7 +233,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         if (!src) return false;
         const max = me?.maxWidgets ?? 6;
         if (widgets.length >= max) {
-          setToast({ msg: `Your plan holds ${max} widgets. Go Pro for more.`, action: { label: "See plans", run: () => { setSettingsTarget("billing"); setTab(2); } } });
+          setToast({ msg: `Your plan holds ${max} widgets. ${feat && feat.subscription === false ? "" : "Go Pro for more."}`, action: feat && feat.subscription === false ? undefined : { label: "See plans", run: () => { setSettingsTarget("billing"); setTab(2); } } });
           return false;
         }
         setWidgets((w) => [{ ...src, id: uid(), pinned: false, createdAt: Date.now(), spec: { ...src.spec, title: `${src.spec.title} copy`.slice(0, 40) }, state: { counters: {}, checks: {} } }, ...w]);
@@ -273,7 +275,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         setTab(0);
       },
     }),
-    [ready, onboarded, settingsTarget, themeMode, palette, contrast, autoUpdate, update, checkUpdate, analytics, me, byok, widgets, chat, tab, draft, toast, refreshMe, persistSettings, showToast, goTab],
+    [ready, onboarded, settingsTarget, themeMode, palette, contrast, autoUpdate, update, checkUpdate, analytics, me, byok, byokStored, widgets, chat, tab, draft, toast, refreshMe, persistSettings, showToast, goTab],
   );
 
   return <AppCtx.Provider value={value}>{children}</AppCtx.Provider>;
