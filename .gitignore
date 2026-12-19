@@ -14,3 +14,6 @@ next-env.d.ts
 
 # Firebase app config (kept as the GOOGLE_SERVICES_JSON secret in CI)
 mobile/google-services.json
+
+# Play Store listing build scratch
+brand/playstore/out/*.html
