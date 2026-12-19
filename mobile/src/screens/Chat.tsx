@@ -2,7 +2,6 @@ import {
   AssistChip,
   Box,
   Column,
-  ContainedLoadingIndicator,
   FilledIconButton,
   FlowRow,
   Icon,
@@ -80,6 +79,11 @@ function Empty({ onPick }: { onPick: (s: string) => void }) {
   );
 }
 
+function BusyNote({ text }: { text: string }) {
+  const colors = useMaterialColors();
+  return <Text color={colors.onSurfaceVariant} style={{ typography: "bodyMedium" }}>{text}</Text>;
+}
+
 export default function Chat() {
   const { chat, setChat, byok, setCredits, handleError, setDraft, goTab } = useApp();
   const text = useNativeState("");
@@ -138,7 +142,7 @@ export default function Chat() {
         ))}
         {busy ? (
           <AppHost matchContents>
-            <ContainedLoadingIndicator />
+            <BusyNote text="Thinking…" />
           </AppHost>
         ) : null}
       </ScrollView>

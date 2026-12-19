@@ -1,4 +1,4 @@
-import { Column, FilledIconButton, Icon, OutlinedTextField, Row, Shape, Surface, Text, useMaterialColors } from "@expo/ui/jetpack-compose";
+import { Column, FilledIconButton, Icon, LoadingIndicator, OutlinedTextField, Row, Shape, Surface, Text, useMaterialColors } from "@expo/ui/jetpack-compose";
 import { fillMaxWidth, padding, size, weight } from "@expo/ui/jetpack-compose/modifiers";
 import React from "react";
 import { ICONS } from "../icons";
@@ -35,8 +35,8 @@ export function Composer({
               <Text>{placeholder}</Text>
             </OutlinedTextField.Placeholder>
           </OutlinedTextField>
-          <FilledIconButton onClick={() => onSend()} enabled={!busy} modifiers={[size(COMPOSER_HEIGHT, COMPOSER_HEIGHT)]}>
-            <Icon source={ICONS.send} contentDescription="Send" />
+          <FilledIconButton onClick={() => onSend()} modifiers={[size(COMPOSER_HEIGHT, COMPOSER_HEIGHT)]}>
+            {busy ? <LoadingIndicator color={colors.onPrimary} modifiers={[size(30, 30)]} /> : <Icon source={ICONS.send} contentDescription="Send" />}
           </FilledIconButton>
         </Row>
         {hint ? (

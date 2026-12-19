@@ -2,7 +2,6 @@ import {
   AssistChip,
   Box,
   Column,
-  ContainedLoadingIndicator,
   FilledIconButton,
   FilledTonalButton,
   FlowRow,
@@ -117,6 +116,11 @@ function Welcome({ onIdea, onTemplate }: { onIdea: (p: string) => void; onTempla
       </Column>
     </Column>
   );
+}
+
+function BusyNote({ text }: { text: string }) {
+  const colors = useMaterialColors();
+  return <Text color={colors.onSurfaceVariant} style={{ typography: "bodyMedium" }}>{text}</Text>;
 }
 
 export default function Create() {
@@ -236,7 +240,7 @@ export default function Create() {
 
         {busy ? (
           <AppHost matchContents>
-            <ContainedLoadingIndicator />
+            <BusyNote text="Building your widget…" />
           </AppHost>
         ) : null}
       </ScrollView>
