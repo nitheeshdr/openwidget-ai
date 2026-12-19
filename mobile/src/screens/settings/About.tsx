@@ -3,7 +3,6 @@ import { fillMaxWidth, paddingAll } from "@expo/ui/jetpack-compose/modifiers";
 import Constants from "expo-constants";
 import * as WebBrowser from "expo-web-browser";
 import React from "react";
-import { API_URL } from "../../api";
 import { GITHUB_ISSUES_URL, GITHUB_URL, LICENSE_URL } from "../../config";
 import { APP_VERSION } from "../../github";
 import { ICONS } from "../../icons";
@@ -44,7 +43,6 @@ export default function About({ onBack }: { onBack: () => void }) {
       <Info label="Version" value={`${APP_VERSION} (build ${android?.versionCode ?? 1})`} />
       <Info label="Package" value={android?.package ?? "com.setupsworks.openwidget"} />
       <Info label="Widgets on this device" value={String(widgets.length)} />
-      <Info label="Server" value={API_URL} />
       <Info label="Device ID" value={me?.deviceId.slice(0, 8) ?? "–"} />
 
       <SectionTitle>Project</SectionTitle>

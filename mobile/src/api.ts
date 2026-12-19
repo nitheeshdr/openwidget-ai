@@ -2,9 +2,9 @@ import Constants from "expo-constants";
 import * as SecureStore from "expo-secure-store";
 import { Platform } from "react-native";
 
-// Android emulator reaches the host machine at 10.0.2.2. For a physical phone set
-// EXPO_PUBLIC_API_URL to your computer's LAN address (e.g. http://192.168.1.20:3000).
-const DEFAULT_URL = Platform.OS === "android" ? "http://10.0.2.2:3000" : "http://localhost:3000";
+// The hosted backend. To test against your own computer, set EXPO_PUBLIC_API_URL in mobile/.env
+// (emulator: http://10.0.2.2:3000, phone: your computer's LAN address such as http://192.168.1.20:3000).
+const DEFAULT_URL = "https://widget.setups.works";
 export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? DEFAULT_URL;
 
 export class ApiError extends Error {
