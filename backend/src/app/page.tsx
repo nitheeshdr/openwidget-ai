@@ -170,7 +170,6 @@ export default function Home() {
           <span>
             <a href="#pricing">Pricing</a>
             <a href="#faq">FAQ</a>
-            <a href="/admin">Admin</a>
           </span>
         </div>
       </footer>
