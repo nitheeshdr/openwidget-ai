@@ -22,12 +22,13 @@ SLIDES = [
 
 # One phone drawn in SVG (same frame as the getfoss poster). The screen matches 1080x2340 captures.
 def phone(img: str, cls="phone") -> str:
+    cid = "c" + cls.replace(" ", "")  # ids can't contain spaces
     return f'''<svg class="{cls}" viewBox="145 34 211 427" xmlns="http://www.w3.org/2000/svg">
-<defs><clipPath id="c{cls}"><rect x="156" y="42" width="189" height="409.5" rx="26"/></clipPath></defs>
+<defs><clipPath id="{cid}"><rect x="156" y="42" width="189" height="409.5" rx="26"/></clipPath></defs>
 <g fill="#c9cacd" stroke="#6f7176" stroke-width=".8"><rect x="147.6" y="150" width="5" height="26" rx="1.5"/><rect x="348.4" y="150" width="5" height="26" rx="1.5"/><rect x="348.4" y="184" width="5" height="26" rx="1.5"/><rect x="348.4" y="226" width="5" height="40" rx="1.5"/></g>
 <rect x="150" y="36" width="201" height="421.5" rx="33" fill="#d6d7da" stroke="#6f7176" stroke-width=".9"/>
 <rect x="152" y="38" width="197" height="417.5" rx="31" fill="#0b0b0c"/>
-<g clip-path="url(#c{cls})"><image href="{img}" x="156" y="42" width="189" height="409.5" preserveAspectRatio="xMidYMin slice"/>
+<g clip-path="url(#{cid})"><image href="{img}" x="156" y="42" width="189" height="409.5" preserveAspectRatio="xMidYMin slice"/>
 <rect x="156" y="42" width="189" height="24" fill="#f9f8fe"/><text x="172" y="58" font-size="9" font-weight="600" fill="#1b1b1f" font-family="G,Arial,sans-serif">9:41</text>
 <g fill="#1b1b1f"><path d="M296 56.5a8 8 0 0 1 11 0l-5.5 6z"/><path d="M310 62.5h8.5v-9.5z"/><rect x="322" y="53.5" width="9" height="9" rx="2.2"/></g></g>
 <circle cx="250.5" cy="53" r="4.8" fill="#0b0b0c"/><circle cx="250.5" cy="53" r="1.8" fill="#1c2433"/></svg>'''
@@ -66,8 +67,8 @@ h1{{position:absolute;left:64px;top:170px;width:520px;font-size:58px;line-height
 h1 b{{color:{BLUE}}}
 p{{position:absolute;left:66px;top:352px;width:470px;font-size:23px;line-height:1.35;color:#4a5878}}
 .pill{{position:absolute;left:66px;top:424px;font-size:19px;font-weight:600;color:{BLUE};background:#fff;border-radius:99px;padding:8px 20px}}
-.p1{{position:absolute;width:218px;left:596px;top:78px}}
-.p2{{position:absolute;width:218px;left:792px;top:132px}}
+.p1{{position:absolute;width:206px;left:598px;top:42px}}
+.p2{{position:absolute;width:206px;left:812px;top:42px}}
 </style><img class="logo" src="{logo}"><h1>Build your<br><b>own widget.</b></h1>
 <p>Describe it and AI builds it, or start from free templates. No account needed.</p>
 <span class="pill">Free to start</span>
