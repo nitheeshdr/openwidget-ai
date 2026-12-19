@@ -7,6 +7,8 @@ import close from "@expo/material-symbols/close.xml";
 import del from "@expo/material-symbols/delete.xml";
 import deleteForever from "@expo/material-symbols/delete_forever.xml";
 import deleteSweep from "@expo/material-symbols/delete_sweep.xml";
+import history from "@expo/material-symbols/history.xml";
+import editSquare from "@expo/material-symbols/edit_square.xml";
 import edit from "@expo/material-symbols/edit.xml";
 import flare from "@expo/material-symbols/flare.xml";
 import keep from "@expo/material-symbols/keep.xml";
@@ -52,6 +54,8 @@ export const ICONS = {
   delete: del,
   deleteForever,
   deleteSweep,
+  history,
+  editSquare,
   edit,
   flare,
   keep,

@@ -57,7 +57,16 @@ export interface ChatMsg {
   content: string;
 }
 
+export interface HistoryItem {
+  id: string;
+  kind: "chat" | "build";
+  title: string;
+  ts: number;
+  data: unknown; // chat: ChatMsg[]; build: { thread: unknown[]; editId: string | null }
+}
+
 export interface Draft {
+  restore?: { id: string; thread: unknown[]; editId: string | null }; // reopen a saved build session
   prompt?: string;
   editId?: string;
   spec?: WidgetSpec;

@@ -124,7 +124,7 @@ function BusyNote({ text }: { text: string }) {
 }
 
 export default function Create() {
-  const { draft, setDraft, byok, me, setCredits, addWidget, updateWidget, goTab, handleError, showToast } = useApp();
+  const { draft, setDraft, history, saveHistory, byok, me, setCredits, addWidget, updateWidget, goTab, handleError, showToast } = useApp();
   const prompt = useNativeState("");
   const [thread, setThread] = useState<Turn[]>([]);
   const [editId, setEditId] = useState<string | null>(null);
@@ -138,11 +138,39 @@ export default function Create() {
   // Picked up from "Edit with AI" (Home) or "Make a widget" (Chat).
   useEffect(() => {
     if (!draft) return;
+    if (draft.restore) {
+      setThread(draft.restore.thread as Turn[]);
+      setEditId(draft.restore.editId);
+      prompt.value = "";
+      setDraft(null);
+      return;
+    }
     if (draft.prompt !== undefined) prompt.value = draft.prompt;
     setThread(draft.spec ? [{ id: uid(), role: "assistant", spec: draft.spec }] : []);
     setEditId(draft.editId ?? null);
     setDraft(null);
   }, [draft, setDraft, prompt]);
+
+  // Every build is kept in History (id = id of its first turn).
+  const savedId = useRef<string | null>(null);
+  useEffect(() => {
+    if (!thread.length) {
+      savedId.current = null;
+      return;
+    }
+    const first = thread.find((t): t is Extract<Turn, { role: "user" }> => t.role === "user");
+    const title = first?.text ?? (thread.find((t): t is Extract<Turn, { role: "assistant" }> => t.role === "assistant")?.spec.title ?? "Widget");
+    savedId.current = thread[0].id;
+    saveHistory({ id: thread[0].id, kind: "build", title: title.replace(/\s+/g, " ").slice(0, 60), ts: Date.now(), data: { thread, editId } });
+  }, [thread, editId, saveHistory]);
+  // Deleted from History while open: clear the screen so it isn't saved again.
+  useEffect(() => {
+    if (savedId.current && !history.some((h) => h.id === savedId.current)) {
+      savedId.current = null;
+      setThread([]);
+      setEditId(null);
+    }
+  }, [history]);
 
   const send = async () => {
     const text = prompt.value.trim();

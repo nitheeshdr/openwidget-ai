@@ -15,7 +15,7 @@ import {
   useNativeState,
 } from "@expo/ui/jetpack-compose";
 import { Shapes, background, clip, fillMaxWidth, paddingAll, size, weight } from "@expo/ui/jetpack-compose/modifiers";
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { KeyboardAvoidingView, ScrollView, View, type ScrollViewInstance } from "react-native";
 import { api } from "../api";
 import { track } from "../analytics";
@@ -85,10 +85,17 @@ function BusyNote({ text }: { text: string }) {
 }
 
 export default function Chat() {
-  const { chat, setChat, byok, setCredits, handleError, setDraft, goTab } = useApp();
+  const { chat, setChat, saveHistory, byok, setCredits, handleError, setDraft, goTab } = useApp();
   const text = useNativeState("");
   const [busy, setBusy] = useState(false);
   const scroller = useRef<ScrollViewInstance>(null);
+
+  // Every conversation is kept in History. Its id is the id of its first message, so it stays the same across restarts.
+  useEffect(() => {
+    if (!chat.length) return;
+    const first = chat.find((m) => m.role === "user");
+    saveHistory({ id: chat[0].id, kind: "chat", title: (first?.content ?? "Chat").replace(/\s+/g, " ").slice(0, 60), ts: Date.now(), data: chat });
+  }, [chat, saveHistory]);
 
   const send = async (content: string) => {
     const t = content.trim();

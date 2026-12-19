@@ -5,7 +5,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import { ApiError, api, clearToken } from "./api";
 import { setAnalyticsEnabled, track } from "./analytics";
 import { APP_VERSION, fetchLatestRelease, isNewer, type ReleaseInfo } from "./github";
-import { uid, type ChatMsg, type Credits, type Draft, type Me, type StoredWidget, type WidgetSpec, type WidgetState } from "./types";
+import { uid, type ChatMsg, type Credits, type Draft, type HistoryItem, type Me, type StoredWidget, type WidgetSpec, type WidgetState } from "./types";
 
 export type ThemeMode = "system" | "light" | "dark";
 export type PaletteId = "blue" | "violet" | "green" | "orange" | "rose" | "dynamic";
@@ -45,6 +45,10 @@ interface Ctx {
   restoreWidget: (w: StoredWidget) => void;
   duplicateWidget: (id: string) => boolean;
   togglePin: (id: string) => void;
+  history: HistoryItem[];
+  saveHistory: (item: HistoryItem) => void;
+  deleteHistory: (id: string) => void;
+  clearHistory: (kind: HistoryItem["kind"]) => void;
   chat: ChatMsg[];
   setChat: React.Dispatch<React.SetStateAction<ChatMsg[]>>;
   settingsTarget: SettingsPage | null;
@@ -67,7 +71,8 @@ export const useApp = () => {
   return c;
 };
 
-const K = { widgets: "widgets_v1", chat: "chat_v1", settings: "settings_v1" };
+const K = { widgets: "widgets_v1", chat: "chat_v1", settings: "settings_v1", history: "history_v1" };
+const HISTORY_CAP = 40; // per kind
 const BYOK_KEY = "byok_key";
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
@@ -85,6 +90,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const byok = feat && feat.byok === false ? null : byokStored; // the admin can switch bring-your-own-key off
   const [widgets, setWidgets] = useState<StoredWidget[]>([]);
   const [chat, setChat] = useState<ChatMsg[]>([]);
+  const [history, setHistory] = useState<HistoryItem[]>([]);
   const [tab, setTab] = useState(0);
   const [settingsTarget, setSettingsTarget] = useState<SettingsPage | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -102,12 +108,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // Load everything from the device once.
   useEffect(() => {
     (async () => {
-      const [w, c, s, key] = await Promise.all([
+      const [w, c, s, key, h] = await Promise.all([
         AsyncStorage.getItem(K.widgets),
         AsyncStorage.getItem(K.chat),
         AsyncStorage.getItem(K.settings),
         SecureStore.getItemAsync(BYOK_KEY).catch(() => null),
+        AsyncStorage.getItem(K.history),
       ]);
+      if (h) setHistory(JSON.parse(h));
       if (w) setWidgets(JSON.parse(w));
       if (c) setChat(JSON.parse(c));
       if (s) {
@@ -134,6 +142,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (loaded.current) void AsyncStorage.setItem(K.widgets, JSON.stringify(widgets)).then(() => refreshHomeWidgets());
   }, [widgets]);
+  useEffect(() => {
+    if (loaded.current) void AsyncStorage.setItem(K.history, JSON.stringify(history));
+  }, [history]);
   useEffect(() => {
     if (loaded.current) void AsyncStorage.setItem(K.chat, JSON.stringify(chat.slice(-60)));
   }, [chat]);
@@ -240,6 +251,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         return true;
       },
       togglePin: (id) => setWidgets((w) => w.map((x) => (x.id === id ? { ...x, pinned: !x.pinned } : x))),
+      history,
+      saveHistory: (item) =>
+        setHistory((h) => {
+          const rest = h.filter((x) => x.id !== item.id);
+          const same = rest.filter((x) => x.kind === item.kind).sort((a, b) => b.ts - a.ts).slice(0, HISTORY_CAP - 1);
+          return [item, ...same, ...rest.filter((x) => x.kind !== item.kind)];
+        }),
+      deleteHistory: (id) => setHistory((h) => h.filter((x) => x.id !== id)),
+      clearHistory: (kind) => setHistory((h) => h.filter((x) => x.kind !== kind)),
       chat,
       setChat,
       settingsTarget,
@@ -263,19 +283,20 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       },
       resetAll: async () => {
         await Promise.all([
-          AsyncStorage.multiRemove([K.widgets, K.chat, K.settings]),
+          AsyncStorage.multiRemove([K.widgets, K.chat, K.settings, K.history]),
           SecureStore.deleteItemAsync(BYOK_KEY).catch(() => undefined),
           clearToken(),
         ]);
         setWidgets([]);
         setChat([]);
+        setHistory([]);
         setMe(null);
         setByok(null);
         setOnboarded(false);
         setTab(0);
       },
     }),
-    [ready, onboarded, settingsTarget, themeMode, palette, contrast, autoUpdate, update, checkUpdate, analytics, me, byok, byokStored, widgets, chat, tab, draft, toast, refreshMe, persistSettings, showToast, goTab],
+    [ready, onboarded, settingsTarget, themeMode, palette, contrast, autoUpdate, update, checkUpdate, analytics, me, byok, byokStored, widgets, chat, history, tab, draft, toast, refreshMe, persistSettings, showToast, goTab],
   );
 
   return <AppCtx.Provider value={value}>{children}</AppCtx.Provider>;
