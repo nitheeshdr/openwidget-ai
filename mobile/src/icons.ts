@@ -38,6 +38,10 @@ import cloudDownload from "@expo/material-symbols/cloud_download.xml";
 import receiptLong from "@expo/material-symbols/receipt_long.xml";
 import check from "@expo/material-symbols/check.xml";
 
+import search from "@expo/material-symbols/search.xml";
+import contentCopy from "@expo/material-symbols/content_copy.xml";
+import gridView from "@expo/material-symbols/grid_view.xml";
+
 export const ICONS = {
   add,
   arrowForward,
@@ -59,6 +63,9 @@ export const ICONS = {
   settings,
   share,
   widgets,
+  search,
+  contentCopy,
+  gridView,
   star,
   code,
   update,

@@ -42,6 +42,8 @@ interface Ctx {
   updateWidget: (id: string, spec: WidgetSpec) => void;
   patchWidgetState: (id: string, fn: (s: WidgetState) => WidgetState) => void;
   removeWidget: (id: string) => void;
+  restoreWidget: (w: StoredWidget) => void;
+  duplicateWidget: (id: string) => boolean;
   togglePin: (id: string) => void;
   chat: ChatMsg[];
   setChat: React.Dispatch<React.SetStateAction<ChatMsg[]>>;
@@ -223,6 +225,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       updateWidget: (id, spec) => setWidgets((w) => w.map((x) => (x.id === id ? { ...x, spec, state: { counters: {}, checks: {} } } : x))),
       patchWidgetState: (id, fn) => setWidgets((w) => w.map((x) => (x.id === id ? { ...x, state: fn(x.state) } : x))),
       removeWidget: (id) => setWidgets((w) => w.filter((x) => x.id !== id)),
+      restoreWidget: (w) => setWidgets((all) => (all.some((x) => x.id === w.id) ? all : [w, ...all])),
+      duplicateWidget: (id) => {
+        const src = widgets.find((x) => x.id === id);
+        if (!src) return false;
+        const max = me?.maxWidgets ?? 6;
+        if (widgets.length >= max) {
+          setToast({ msg: `Your plan holds ${max} widgets. Go Pro for more.`, action: { label: "See plans", run: () => { setSettingsTarget("billing"); setTab(2); } } });
+          return false;
+        }
+        setWidgets((w) => [{ ...src, id: uid(), pinned: false, createdAt: Date.now(), spec: { ...src.spec, title: `${src.spec.title} copy`.slice(0, 40) }, state: { counters: {}, checks: {} } }, ...w]);
+        return true;
+      },
       togglePin: (id) => setWidgets((w) => w.map((x) => (x.id === id ? { ...x, pinned: !x.pinned } : x))),
       chat,
       setChat,
