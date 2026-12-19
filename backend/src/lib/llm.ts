@@ -25,7 +25,7 @@ const BASES: Record<Exclude<Provider, "anthropic">, string> = {
 };
 
 const MODELS: Record<Provider, () => string> = {
-  nvidia: () => process.env.NVIDIA_MODEL ?? "meta/llama-3.3-70b-instruct",
+  nvidia: () => process.env.NVIDIA_MODEL ?? "qwen/qwen4-35b-a3b",
   openai: () => process.env.OPENAI_MODEL ?? "gpt-4o-mini",
   anthropic: () => process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5-5",
   groq: () => process.env.GROQ_MODEL ?? "llama-3.3-70b-versatile",

@@ -213,7 +213,7 @@ export const GET = handle(async (req) => {
       razorpay: !!process.env.RAZORPAY_KEY_ID,
       fakeBilling: process.env.DEV_FAKE_BILLING === "1",
       db: process.env.MONGODB_DB ?? "openwidget",
-      model: process.env.NVIDIA_MODEL ?? "meta/llama-3.3-70b-instruct",
+      model: process.env.NVIDIA_MODEL ?? "qwen/qwen4-35b-a3b",
       node: process.version,
     },
   });
