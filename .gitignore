@@ -11,3 +11,6 @@ next-env.d.ts
 *.log
 .vercel
 .env*
+
+# Firebase app config (kept as the GOOGLE_SERVICES_JSON secret in CI)
+mobile/google-services.json

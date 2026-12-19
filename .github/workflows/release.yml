@@ -49,6 +49,12 @@ jobs:
       - name: Typecheck
         run: npm run typecheck -w mobile || true # known pre-existing type errors don't block a release
 
+      - name: Firebase config
+        env:
+          GSJ: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -n "$GSJ" ]; then echo "$GSJ" | base64 -d > mobile/google-services.json; else echo "::error::GOOGLE_SERVICES_JSON secret is missing"; exit 1; fi
+
       - name: Generate Android project
         working-directory: mobile
         run: npx expo prebuild --platform android --no-install --clean

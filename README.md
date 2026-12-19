@@ -76,6 +76,12 @@ vercel deploy --prod
 
 Do not set `DEV_FAKE_BILLING` in production. In MongoDB Atlas, allow connections from anywhere (Network Access → `0.0.0.0/0`), because Vercel has no fixed IPs.
 
+## Crash reports and analytics (Firebase)
+
+The app reports crashes to Firebase Crashlytics and usage to Firebase Analytics. Both follow the "Share anonymous usage" switch in Settings. They are native modules, so they need a development or release build (not Expo Go).
+
+The Firebase project is `openwidget-ai-app`. Its app config `mobile/google-services.json` is not committed. For local builds, download it with `firebase apps:sdkconfig ANDROID <app-id> --project openwidget-ai-app --out mobile/google-services.json`. CI reads it from the `GOOGLE_SERVICES_JSON` secret (base64).
+
 ## Releasing
 
 Releases are built by GitHub Actions. Open **Actions → Release APK → Run workflow** and choose `patch`, `minor`, `major` or an exact version such as `1.4.0`. The workflow:

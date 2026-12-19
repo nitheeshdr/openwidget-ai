@@ -5,6 +5,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { StyleSheet, View, useColorScheme } from "react-native";
 import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
 import { track } from "./src/analytics";
+import { initCrashReporting } from "./src/firebase";
 import { Splash } from "./src/components/Splash";
 import Home from "./src/screens/Home";
 import Onboarding from "./src/screens/Onboarding";
@@ -109,6 +110,8 @@ function Shell() {
     </View>
   );
 }
+
+initCrashReporting();
 
 export default function App() {
   return (

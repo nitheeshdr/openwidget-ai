@@ -1,4 +1,5 @@
 import { api } from "./api";
+import { firebaseEvent, setFirebaseEnabled } from "./firebase";
 
 type Props = Record<string, string | number | boolean>;
 
@@ -8,6 +9,7 @@ let timer: ReturnType<typeof setTimeout> | null = null;
 
 export function setAnalyticsEnabled(v: boolean) {
   enabled = v;
+  setFirebaseEnabled(v);
   if (!v) queue = [];
 }
 
@@ -26,6 +28,7 @@ async function flush() {
 /** Anonymous, first-party event. Event types are snake_case, props hold no personal data. */
 export function track(type: string, props?: Props) {
   if (!enabled) return;
+  firebaseEvent(type, props);
   queue.push({ type, props });
   timer ??= setTimeout(flush, 4000);
 }
