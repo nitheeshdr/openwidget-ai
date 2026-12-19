@@ -6,6 +6,8 @@ import {
   FilterChip,
   Icon,
   IconButton,
+  ModalBottomSheet,
+  FilledTonalButton,
   LazyColumn,
   LazyRow,
   OutlinedTextField,
@@ -18,7 +20,7 @@ import {
   useMaterialColors,
   useNativeState,
 } from "@expo/ui/jetpack-compose";
-import { Shapes, background, clickable, clip, fillMaxSize, fillMaxWidth, padding, paddingAll, size, weight } from "@expo/ui/jetpack-compose/modifiers";
+import { Shapes, background, clickable, clip, fillMaxSize, fillMaxWidth, padding, paddingAll, size, weight, width } from "@expo/ui/jetpack-compose/modifiers";
 import React, { useMemo, useState } from "react";
 import { track } from "../analytics";
 import { WidgetCard } from "../components/WidgetCompose";
@@ -37,6 +39,7 @@ function Content() {
   const [q, setQ] = useState("");
   const [cat, setCat] = useState<TemplateCategory | "All">("All");
   const [grid, setGrid] = useState(false);
+  const [sel, setSel] = useState<Template | null>(null);
 
   const list = useMemo(() => {
     const needle = q.trim().toLowerCase();
@@ -52,7 +55,7 @@ function Content() {
   const sections = CATEGORIES.map((c) => ({ category: c, items: list.filter((t) => t.category === c) })).filter((s) => s.items.length > 0);
 
   const listRow = (t: Template) => (
-    <Card key={t.id} border={{ width: 1, color: colors.outlineVariant }} modifiers={[fillMaxWidth(), clickable(() => add(t))]} colors={{ containerColor: colors.surfaceContainerLow, contentColor: colors.onSurface }}>
+    <Card key={t.id} border={{ width: 1, color: colors.outlineVariant }} modifiers={[fillMaxWidth(), clickable(() => setSel(t))]} colors={{ containerColor: colors.surfaceContainerLow, contentColor: colors.onSurface }}>
       <Row verticalAlignment="center" horizontalArrangement={{ spacedBy: 14 }} modifiers={[fillMaxWidth(), paddingAll(14)]}>
         <Box contentAlignment="center" modifiers={[size(52, 52), clip(Shapes.Material.Cookie9Sided), background(colors.primaryContainer)]}>
           <Text style={{ fontSize: 24 }}>{t.emoji}</Text>
@@ -70,13 +73,21 @@ function Content() {
   );
 
   const gridTile = (t: Template) => (
-    <Column key={t.id} verticalArrangement={{ spacedBy: 6 }} modifiers={[weight(1)]}>
-      <Box modifiers={[clickable(() => add(t))]}>
-        <WidgetCard widget={asWidget(t)} modifiers={[fillMaxWidth()]} />
-      </Box>
-      <Text color={colors.onSurface} style={{ typography: "titleSmall", fontWeight: "700" }} maxLines={1} overflow="ellipsis" modifiers={[padding(4, 0, 4, 0)]}>{`${t.emoji} ${t.name}`}</Text>
-      <Text color={colors.onSurfaceVariant} style={{ typography: "bodySmall" }} maxLines={1} overflow="ellipsis" modifiers={[padding(4, 0, 4, 0)]}>{t.desc}</Text>
-    </Column>
+    <Card key={t.id} border={{ width: 1, color: colors.outlineVariant }} modifiers={[weight(1), clickable(() => setSel(t))]} colors={{ containerColor: colors.surfaceContainerLow, contentColor: colors.onSurface }}>
+      <Column verticalArrangement={{ spacedBy: 8 }} modifiers={[fillMaxWidth(), paddingAll(14)]}>
+        <Row verticalAlignment="center" modifiers={[fillMaxWidth()]}>
+          <Box contentAlignment="center" modifiers={[size(48, 48), clip(Shapes.Material.Cookie9Sided), background(colors.primaryContainer)]}>
+            <Text style={{ fontSize: 22 }}>{t.emoji}</Text>
+          </Box>
+          <Spacer modifiers={[weight(1)]} />
+          <FilledTonalIconButton onClick={() => add(t)}>
+            <Icon source={ICONS.add} contentDescription={`Add ${t.name}`} />
+          </FilledTonalIconButton>
+        </Row>
+        <Text color={colors.onSurface} style={{ typography: "titleMedium", fontWeight: "700" }} maxLines={1} overflow="ellipsis">{t.name}</Text>
+        <Text color={colors.onSurfaceVariant} style={{ typography: "bodySmall" }} maxLines={2} overflow="ellipsis">{t.desc}</Text>
+      </Column>
+    </Card>
   );
 
   const header = (title: string, n: number) => (
@@ -98,12 +109,24 @@ function Content() {
           </TopAppBar.Title>
           <TopAppBar.Actions>
             <Row horizontalArrangement={{ spacedBy: 4 }}>
-              <FilledTonalIconButton onClick={() => setGrid(false)} {...(grid ? { colors: { containerColor: "#00000000", contentColor: colors.onSurfaceVariant } } : {})}>
-                <Icon source={ICONS.viewList} contentDescription="List view" />
-              </FilledTonalIconButton>
-              <FilledTonalIconButton onClick={() => setGrid(true)} {...(!grid ? { colors: { containerColor: "#00000000", contentColor: colors.onSurfaceVariant } } : {})}>
-                <Icon source={ICONS.gridView} contentDescription="Grid view" />
-              </FilledTonalIconButton>
+              {grid ? (
+                <IconButton onClick={() => setGrid(false)}>
+                  <Icon source={ICONS.viewList} tint={colors.onSurfaceVariant} contentDescription="List view" />
+                </IconButton>
+              ) : (
+                <FilledTonalIconButton onClick={() => setGrid(false)}>
+                  <Icon source={ICONS.viewList} contentDescription="List view" />
+                </FilledTonalIconButton>
+              )}
+              {grid ? (
+                <FilledTonalIconButton onClick={() => setGrid(true)}>
+                  <Icon source={ICONS.gridView} contentDescription="Grid view" />
+                </FilledTonalIconButton>
+              ) : (
+                <IconButton onClick={() => setGrid(true)}>
+                  <Icon source={ICONS.gridView} tint={colors.onSurfaceVariant} contentDescription="Grid view" />
+                </IconButton>
+              )}
             </Row>
           </TopAppBar.Actions>
         </TopAppBar>
@@ -150,6 +173,20 @@ function Content() {
           )}
         </LazyColumn>
       </Column>
+      {sel ? (
+        <ModalBottomSheet onDismissRequest={() => setSel(null)} skipPartiallyExpanded containerColor={colors.surfaceContainerLow}>
+          <Column verticalArrangement={{ spacedBy: 12 }} modifiers={[fillMaxWidth(), padding(16, 0, 16, 24)]}>
+            <Text color={colors.onSurface} style={{ typography: "titleLarge", fontWeight: "800" }}>{`${sel.emoji} ${sel.name}`}</Text>
+            <Text color={colors.onSurfaceVariant} style={{ typography: "bodyMedium" }}>{`${sel.desc} · ${sel.category}`}</Text>
+            <WidgetCard widget={asWidget(sel)} modifiers={[fillMaxWidth()]} />
+            <FilledTonalButton onClick={() => { const t = sel; setSel(null); add(t); }} modifiers={[fillMaxWidth()]}>
+              <Icon source={ICONS.add} size={18} />
+              <Spacer modifiers={[width(8)]} />
+              <Text>Add to my widgets</Text>
+            </FilledTonalButton>
+          </Column>
+        </ModalBottomSheet>
+      ) : null}
     </Surface>
   );
 }

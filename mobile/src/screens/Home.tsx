@@ -4,6 +4,7 @@ import {
   FilledTonalIconButton,
   FilterChip,
   Icon,
+  IconButton,
   LazyColumn,
   FilledTonalButton,
   LazyRow,
@@ -90,12 +91,24 @@ function Content() {
             </TopAppBar.Title>
             <TopAppBar.Actions>
               <Row horizontalArrangement={{ spacedBy: 4 }}>
-                <FilledTonalIconButton onClick={() => setGrid(false)} {...(grid ? { colors: { containerColor: "#00000000", contentColor: colors.onSurfaceVariant } } : {})}>
-                  <Icon source={ICONS.viewList} contentDescription="List view" />
-                </FilledTonalIconButton>
-                <FilledTonalIconButton onClick={() => setGrid(true)} {...(!grid ? { colors: { containerColor: "#00000000", contentColor: colors.onSurfaceVariant } } : {})}>
-                  <Icon source={ICONS.gridView} contentDescription="Grid view" />
-                </FilledTonalIconButton>
+                {grid ? (
+                  <IconButton onClick={() => setGrid(false)}>
+                    <Icon source={ICONS.viewList} tint={colors.onSurfaceVariant} contentDescription="List view" />
+                  </IconButton>
+                ) : (
+                  <FilledTonalIconButton onClick={() => setGrid(false)}>
+                    <Icon source={ICONS.viewList} contentDescription="List view" />
+                  </FilledTonalIconButton>
+                )}
+                {grid ? (
+                  <FilledTonalIconButton onClick={() => setGrid(true)}>
+                    <Icon source={ICONS.gridView} contentDescription="Grid view" />
+                  </FilledTonalIconButton>
+                ) : (
+                  <IconButton onClick={() => setGrid(true)}>
+                    <Icon source={ICONS.gridView} tint={colors.onSurfaceVariant} contentDescription="Grid view" />
+                  </IconButton>
+                )}
               </Row>
             </TopAppBar.Actions>
           </TopAppBar>
