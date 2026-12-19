@@ -12,7 +12,6 @@ import Settings from "./src/screens/Settings";
 import Studio from "./src/screens/Studio";
 import { FloatingNav, NAV_SPACE } from "./src/components/FloatingNav";
 import { AppProvider, useApp } from "./src/state";
-import { isDarkMode } from "./src/look";
 import { AppHost } from "./src/ui";
 
 // Index = screen order. The bar shows Widgets and Settings in the capsule, and Create (build + chat in one) as its own round button.
@@ -66,7 +65,7 @@ function Shell() {
   const { ready, onboarded, themeMode, tab, goTab } = useApp();
   const [splashDone, setSplashDone] = useState(false);
   const endSplash = useCallback(() => setSplashDone(true), []);
-  const dark = isDarkMode(themeMode, system);
+  const dark = themeMode === "system" ? system === "dark" : themeMode === "dark";
 
   useEffect(() => {
     if (onboarded) track("tab_view", { tab: TABS[tab].key });

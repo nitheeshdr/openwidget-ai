@@ -36,7 +36,7 @@ export default function Source({ onBack }: { onBack: () => void }) {
 
   return (
     <Page title="Source code" onBack={onBack}>
-      <Card border={{ width: 1, color: colors.outlineVariant }} modifiers={[fillMaxWidth()]} colors={{ containerColor: colors.secondaryContainer, contentColor: colors.onSecondaryContainer }}>
+      <Card modifiers={[fillMaxWidth()]} colors={{ containerColor: colors.secondaryContainer, contentColor: colors.onSecondaryContainer }}>
         <Column verticalArrangement={{ spacedBy: 12 }} modifiers={[fillMaxWidth(), paddingAll(20)]}>
           <Text color={colors.onSecondaryContainer} style={{ typography: "titleLarge", fontWeight: "800" }}>
             {GITHUB_REPO}

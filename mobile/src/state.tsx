@@ -4,14 +4,13 @@ import * as SecureStore from "expo-secure-store";
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { ApiError, api, clearToken } from "./api";
 import { setAnalyticsEnabled, track } from "./analytics";
-import { ACCENT_IDS, type AccentId, type ThemeMode } from "./look";
 import { APP_VERSION, fetchLatestRelease, isNewer, type ReleaseInfo } from "./github";
 import { uid, type ChatMsg, type Credits, type Draft, type Me, type StoredWidget, type WidgetSpec, type WidgetState } from "./types";
 
+export type ThemeMode = "system" | "light" | "dark";
 export type PaletteId = "blue" | "violet" | "green" | "orange" | "rose" | "dynamic";
 export type SettingsPage = "billing" | "appearance" | "source" | "updates" | "privacy" | "about";
 export type ContrastId = "standard" | "medium" | "high";
-export type { ThemeMode, AccentId };
 export interface Toast {
   msg: string;
   action?: { label: string; run: () => void };
@@ -23,8 +22,10 @@ interface Ctx {
   finishOnboarding: () => Promise<void>;
   themeMode: ThemeMode;
   setThemeMode: (m: ThemeMode) => void;
-  accent: AccentId;
-  setAccent: (a: AccentId) => void;
+  palette: PaletteId;
+  setPalette: (p: PaletteId) => void;
+  contrast: ContrastId;
+  setContrast: (c: ContrastId) => void;
   autoUpdate: boolean;
   setAutoUpdate: (v: boolean) => void;
   update: ReleaseInfo | null;
@@ -71,7 +72,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false);
   const [onboarded, setOnboarded] = useState(false);
   const [themeMode, setThemeModeState] = useState<ThemeMode>("light");
-  const [accent, setAccentState] = useState<AccentId>("default");
+  const [palette, setPaletteState] = useState<PaletteId>("blue");
+  const [contrast, setContrastState] = useState<ContrastId>("standard");
   const [autoUpdate, setAutoUpdateState] = useState(true);
   const [update, setUpdate] = useState<ReleaseInfo | null>(null);
   const [analytics, setAnalyticsState] = useState(true);
@@ -107,8 +109,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (s) {
         const j = JSON.parse(s);
         setOnboarded(!!j.onboarded);
-        setThemeModeState(["system", "light", "cream", "dark"].includes(j.themeMode) ? j.themeMode : "light");
-        setAccentState(ACCENT_IDS.includes(j.accent) ? j.accent : "default");
+        setThemeModeState(j.themeMode ?? "light");
+        setPaletteState(j.palette ?? "blue");
+        setContrastState(j.contrast ?? "standard");
         setAutoUpdateState(j.autoUpdate !== false);
         const a = j.analytics !== false;
         setAnalyticsState(a);
@@ -170,10 +173,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         setThemeModeState(m);
         persistSettings({ themeMode: m });
       },
-      accent,
-      setAccent: (a) => {
-        setAccentState(a);
-        persistSettings({ accent: a });
+      palette,
+      setPalette: (p) => {
+        setPaletteState(p);
+        persistSettings({ palette: p });
+      },
+      contrast,
+      setContrast: (c) => {
+        setContrastState(c);
+        persistSettings({ contrast: c });
       },
       autoUpdate,
       setAutoUpdate: (v) => {
@@ -251,7 +259,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         setTab(0);
       },
     }),
-    [ready, onboarded, settingsTarget, themeMode, accent, autoUpdate, update, checkUpdate, analytics, me, byok, widgets, chat, tab, draft, toast, refreshMe, persistSettings, showToast, goTab],
+    [ready, onboarded, settingsTarget, themeMode, palette, contrast, autoUpdate, update, checkUpdate, analytics, me, byok, widgets, chat, tab, draft, toast, refreshMe, persistSettings, showToast, goTab],
   );
 
   return <AppCtx.Provider value={value}>{children}</AppCtx.Provider>;
