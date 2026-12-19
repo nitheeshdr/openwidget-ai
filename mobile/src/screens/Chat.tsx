@@ -16,7 +16,7 @@ import {
 } from "@expo/ui/jetpack-compose";
 import { Shapes, background, clip, fillMaxWidth, paddingAll, size, weight } from "@expo/ui/jetpack-compose/modifiers";
 import React, { useEffect, useRef, useState } from "react";
-import { KeyboardAvoidingView, ScrollView, View, type ScrollViewInstance } from "react-native";
+import { ScrollView, View, type ScrollViewInstance } from "react-native";
 import { api } from "../api";
 import { track } from "../analytics";
 import { ICONS } from "../icons";
@@ -120,7 +120,7 @@ export default function Chat() {
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
+    <View style={{ flex: 1 }}>
 
       <ScrollView
         ref={scroller}
@@ -157,6 +157,6 @@ export default function Chat() {
       <AppHost matchContents={{ vertical: true }} ignoreSafeAreaKeyboardInsets style={{ width: "100%" }}>
         <Composer value={text} placeholder="Message" busy={busy} onSend={(v) => void send(v ?? text.value)} />
       </AppHost>
-    </KeyboardAvoidingView>
+    </View>
   );
 }

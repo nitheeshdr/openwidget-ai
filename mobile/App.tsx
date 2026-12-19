@@ -64,11 +64,11 @@ function Background() {
 
 function Shell() {
   const system = useColorScheme();
-  // The nav hides while typing, so its reserved space must go too, or the composer floats above the keyboard.
-  const [typing, setTyping] = useState(false);
+  // Android is edge to edge, so the keyboard just covers the window. Lift the page by exactly its height.
+  const [kb, setKb] = useState(0);
   useEffect(() => {
-    const a = Keyboard.addListener("keyboardDidShow", () => setTyping(true));
-    const b = Keyboard.addListener("keyboardDidHide", () => setTyping(false));
+    const a = Keyboard.addListener("keyboardDidShow", (e) => setKb(e.endCoordinates.height));
+    const b = Keyboard.addListener("keyboardDidHide", () => setKb(0));
     return () => {
       a.remove();
       b.remove();
@@ -105,7 +105,7 @@ function Shell() {
     <View style={{ flex: 1, paddingTop: insets.top }}>
       <Background />
       <StatusBar style={dark ? "light" : "dark"} />
-      <View style={{ flex: 1, paddingBottom: tab === 1 && !typing ? NAV_SPACE + insets.bottom : 0 }}>
+      <View style={{ flex: 1, paddingBottom: kb > 0 ? kb : tab === 1 ? NAV_SPACE + insets.bottom : 0 }}>
         {/* Keep every tab mounted so Create/Chat state survives tab switches. */}
         {SCREENS.map((Screen, i) => (
           <View key={TABS[i].key} style={{ flex: 1, display: tab === i ? "flex" : "none" }}>

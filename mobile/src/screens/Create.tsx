@@ -18,7 +18,7 @@ import {
 import { Shapes, background, clip, fillMaxWidth, height, paddingAll, size, weight, width } from "@expo/ui/jetpack-compose/modifiers";
 import * as Haptics from "expo-haptics";
 import React, { useEffect, useRef, useState } from "react";
-import { KeyboardAvoidingView, ScrollView, View, type ScrollViewInstance } from "react-native";
+import { ScrollView, View, type ScrollViewInstance } from "react-native";
 import { api } from "../api";
 import { track } from "../analytics";
 import { WidgetCard } from "../components/WidgetCompose";
@@ -224,7 +224,7 @@ export default function Create() {
   const hint = byok ? "Using your own API key · no credits used" : `Each widget costs ${cost} credits · ${me?.credits.total ?? "…"} left`;
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
+    <View style={{ flex: 1 }}>
       {thread.length > 0 || editId ? (
         <AppHost matchContents={{ vertical: true }} style={{ width: "100%" }}>
           <Surface modifiers={[fillMaxWidth()]}>
@@ -276,6 +276,6 @@ export default function Create() {
       <AppHost matchContents={{ vertical: true }} ignoreSafeAreaKeyboardInsets style={{ width: "100%" }}>
         <Composer value={prompt} placeholder="Describe your widget…" busy={busy} hint={hint} onSend={() => void send()} />
       </AppHost>
-    </KeyboardAvoidingView>
+    </View>
   );
 }
