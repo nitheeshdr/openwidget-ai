@@ -57,7 +57,7 @@ Made by Setups Works.
 Regenerate after changing the screenshots in `./shots`: `python3 brand/playstore/build.py` (needs Google Chrome).
 
 ## Before you submit
-- **Privacy policy URL** is required. There isn't a public page yet. Add one (for example https://widget.setups.works/privacy) that covers the anonymous usage events, Firebase Crashlytics and Analytics, and that payments go through Razorpay.
+- **Privacy policy URL:** https://widget.setups.works/privacy (live once the backend is deployed). Paste it in Play Console → App content → Privacy policy. It already covers the anonymous usage events, Firebase Crashlytics and Analytics, AI providers and Razorpay.
 - **Data safety form:** device ID (random, app-generated), app interactions and crash logs (Firebase and first-party analytics), purchase history (Razorpay). Data is encrypted in transit, and users can delete their data from Settings → Privacy & data.
 - **Payments policy:** Google Play usually requires Google Play Billing for digital goods sold in the app (credits and Pro). Razorpay in the app can get the listing rejected. Keep Razorpay for the website and sideloaded APK, or move to Play Billing for the Play release.
 - **Contact:** a support email and the website https://widget.setups.works.

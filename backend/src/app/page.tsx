@@ -178,6 +178,7 @@ export default async function Home() {
           <span>
             <a href="#pricing">Pricing</a>
             <a href="#faq">FAQ</a>
+            <Link href="/privacy">Privacy</Link>
           </span>
         </div>
       </footer>

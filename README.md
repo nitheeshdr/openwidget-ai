@@ -82,6 +82,10 @@ The app reports crashes to Firebase Crashlytics and usage to Firebase Analytics.
 
 The Firebase project is `openwidget-ai-app`. Its app config `mobile/google-services.json` is not committed. For local builds, download it with `firebase apps:sdkconfig ANDROID <app-id> --project openwidget-ai-app --out mobile/google-services.json`. CI reads it from the `GOOGLE_SERVICES_JSON` secret (base64).
 
+## Privacy
+
+The privacy policy is the page `/privacy` of the backend (`backend/src/app/privacy/page.tsx`), served at https://widget.setups.works/privacy. Update it whenever the app collects something new.
+
 ## Security
 
 - **Rate limits** live in MongoDB, so they hold across serverless instances. Admin login allows 8 tries per 15 minutes per address.
