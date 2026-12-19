@@ -28,7 +28,7 @@ export default function Updates({ onBack }: { onBack: () => void }) {
 
   return (
     <Page title="Updates" onBack={onBack}>
-      <Card modifiers={[fillMaxWidth()]} colors={{ containerColor: update ? colors.tertiaryContainer : colors.primaryContainer, contentColor: update ? colors.onTertiaryContainer : colors.onPrimaryContainer }}>
+      <Card border={{ width: 1, color: colors.outlineVariant }} modifiers={[fillMaxWidth()]} colors={{ containerColor: update ? colors.tertiaryContainer : colors.primaryContainer, contentColor: update ? colors.onTertiaryContainer : colors.onPrimaryContainer }}>
         <Column verticalArrangement={{ spacedBy: 6 }} modifiers={[fillMaxWidth(), paddingAll(20)]}>
           <Text style={{ typography: "labelLarge" }}>{update ? "Update available" : "Installed version"}</Text>
           <Text style={{ typography: "displaySmall", fontWeight: "800" }}>{update ? update.version : APP_VERSION}</Text>

@@ -26,7 +26,7 @@ An open-source Android app where you **describe a widget and the AI builds it**,
 - **Chat assistant** in the same app.
 - **No login.** Each install gets an anonymous device ID and secret, kept in the secure keychain.
 - **Pay your way.** Free plan, Pro subscription, one-time credit top-ups, or **bring your own API key** (OpenAI, Anthropic or Groq) for unlimited use.
-- **Material 3 Expressive.** Stock Jetpack Compose components via `@expo/ui`, light/dark/auto theme, six color palettes (including wallpaper-based dynamic color) and three contrast levels.
+- **Material 3 Expressive.** Stock Jetpack Compose components via `@expo/ui`, Naazhi-style paper-and-ink look: light, cream and dark themes with seven accent colors.
 - **Open source in the app.** Settings has Source code and GitHub stats, a Star button, and update checks against GitHub Releases.
 - **Admin panel** at `/admin`: usage analytics, subscriptions, payments, and editable pricing.
 

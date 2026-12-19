@@ -81,7 +81,7 @@ export default function Billing({ onBack }: { onBack: () => void }) {
     const current = me?.plan === id;
     return (
       <Card
-        modifiers={[weight(1)]}
+        border={{ width: 1, color: colors.outlineVariant }} modifiers={[weight(1)]}
         colors={{ containerColor: current ? colors.primaryContainer : colors.surfaceContainerHigh, contentColor: current ? colors.onPrimaryContainer : colors.onSurface }}>
         <Column verticalArrangement={{ spacedBy: 6 }} modifiers={[fillMaxWidth(), paddingAll(16)]}>
           <Text style={{ typography: "titleMedium", fontWeight: "800" }}>{p?.name ?? id}</Text>
@@ -100,7 +100,7 @@ export default function Billing({ onBack }: { onBack: () => void }) {
 
   return (
     <Page title="Billing & plan" onBack={onBack}>
-      <Card modifiers={[fillMaxWidth()]} colors={{ containerColor: colors.primaryContainer, contentColor: colors.onPrimaryContainer }}>
+      <Card border={{ width: 1, color: colors.outlineVariant }} modifiers={[fillMaxWidth()]} colors={{ containerColor: colors.primaryContainer, contentColor: colors.onPrimaryContainer }}>
         <Column verticalArrangement={{ spacedBy: 8 }} modifiers={[fillMaxWidth(), paddingAll(20)]}>
           <Text color={colors.onPrimaryContainer} style={{ typography: "labelLarge" }}>
             {me ? `${pricing?.plans[me.plan].name} plan` : "Loading…"}
@@ -157,7 +157,7 @@ export default function Billing({ onBack }: { onBack: () => void }) {
       <SectionTitle>Top up</SectionTitle>
       <Row horizontalArrangement={{ spacedBy: 10 }} modifiers={[fillMaxWidth()]}>
         {(["s", "m", "l"] as const).map((p) => (
-          <Card key={p} modifiers={[weight(1), clickable(() => void buy(`t${p}`, { kind: "topup", pack: p }))]} colors={{ containerColor: colors.secondaryContainer, contentColor: colors.onSecondaryContainer }}>
+          <Card border={{ width: 1, color: colors.outlineVariant }} key={p} modifiers={[weight(1), clickable(() => void buy(`t${p}`, { kind: "topup", pack: p }))]} colors={{ containerColor: colors.secondaryContainer, contentColor: colors.onSecondaryContainer }}>
             <Column horizontalAlignment="center" modifiers={[fillMaxWidth(), paddingAll(16)]}>
               <Text color={colors.onSecondaryContainer} style={{ typography: "headlineSmall", fontWeight: "800" }}>{`${pricing?.topups[p].credits ?? "–"}`}</Text>
               <Text color={colors.onSecondaryContainer} style={{ typography: "labelMedium" }}>

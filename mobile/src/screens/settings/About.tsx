@@ -31,7 +31,7 @@ export default function About({ onBack }: { onBack: () => void }) {
   const android = Constants.expoConfig?.android;
   return (
     <Page title="About" onBack={onBack}>
-      <Card modifiers={[fillMaxWidth()]} colors={{ containerColor: colors.primaryContainer, contentColor: colors.onPrimaryContainer }}>
+      <Card border={{ width: 1, color: colors.outlineVariant }} modifiers={[fillMaxWidth()]} colors={{ containerColor: colors.primaryContainer, contentColor: colors.onPrimaryContainer }}>
         <Column verticalArrangement={{ spacedBy: 4 }} modifiers={[fillMaxWidth(), paddingAll(20)]}>
           <Text color={colors.onPrimaryContainer} style={{ typography: "headlineMedium", fontWeight: "800" }}>
             OpenWidget AI

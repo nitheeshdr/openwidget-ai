@@ -58,7 +58,7 @@ export function NavRow({
 }) {
   const colors = useMaterialColors();
   return (
-    <Card modifiers={[fillMaxWidth(), clickable(onClick)]} colors={{ containerColor: colors.surfaceContainer, contentColor: colors.onSurface }}>
+    <Card border={{ width: 1, color: colors.outlineVariant }} modifiers={[fillMaxWidth(), clickable(onClick)]} colors={{ containerColor: colors.surfaceContainer, contentColor: colors.onSurface }}>
       <ListItem colors={{ containerColor: colors.surfaceContainer }}>
         <ListItem.LeadingContent>
           <Icon source={icon} tint={colors.primary} />

@@ -44,7 +44,7 @@ function Content() {
   const plan = me ? me.pricing.plans[me.plan].name : "…";
   return (
     <Page title="Settings">
-      <Card modifiers={[fillMaxWidth()]} colors={{ containerColor: colors.primaryContainer, contentColor: colors.onPrimaryContainer }}>
+      <Card border={{ width: 1, color: colors.outlineVariant }} modifiers={[fillMaxWidth()]} colors={{ containerColor: colors.primaryContainer, contentColor: colors.onPrimaryContainer }}>
         <Column verticalArrangement={{ spacedBy: 4 }} modifiers={[fillMaxWidth(), paddingAll(20)]}>
           <Text color={colors.onPrimaryContainer} style={{ typography: "labelLarge" }}>{`${plan} plan`}</Text>
           <Text color={colors.onPrimaryContainer} style={{ typography: "headlineLarge", fontWeight: "800" }}>

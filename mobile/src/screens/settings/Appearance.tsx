@@ -1,43 +1,31 @@
-import { Card, Column, FilterChip, FlowRow, Icon, SegmentedButton, SingleChoiceSegmentedButtonRow, Text, useMaterialColors } from "@expo/ui/jetpack-compose";
-import { fillMaxWidth, paddingAll } from "@expo/ui/jetpack-compose/modifiers";
+import { Box, Card, Column, Row, SegmentedButton, SingleChoiceSegmentedButtonRow, Text, useMaterialColors } from "@expo/ui/jetpack-compose";
+import { align, background, clickable, clip, fillMaxWidth, paddingAll, size, Shapes } from "@expo/ui/jetpack-compose/modifiers";
 import React from "react";
-import { ICONS } from "../../icons";
-import { useApp, type ContrastId, type ThemeMode } from "../../state";
-import { PALETTES } from "../../ui";
+import { ACCENT_IDS, ACCENT_SWATCH, THEME_MODES } from "../../look";
+import { useApp } from "../../state";
 import { Page, SectionTitle } from "./kit";
-
-const MODES: { v: ThemeMode; label: string }[] = [
-  { v: "system", label: "Auto" },
-  { v: "light", label: "Light" },
-  { v: "dark", label: "Dark" },
-];
-const CONTRASTS: { v: ContrastId; label: string }[] = [
-  { v: "standard", label: "Standard" },
-  { v: "medium", label: "Medium" },
-  { v: "high", label: "High" },
-];
 
 export default function Appearance({ onBack }: { onBack: () => void }) {
   const colors = useMaterialColors();
-  const { themeMode, setThemeMode, palette, setPalette, contrast, setContrast } = useApp();
+  const { themeMode, setThemeMode, accent, setAccent } = useApp();
 
   return (
     <Page title="Appearance" onBack={onBack}>
-      {/* Live preview: these roles re-theme the moment you pick something below. */}
-      <Card modifiers={[fillMaxWidth()]} colors={{ containerColor: colors.primaryContainer, contentColor: colors.onPrimaryContainer }}>
+      {/* Live preview: re-themes the moment you pick something below. */}
+      <Card border={{ width: 1, color: colors.outlineVariant }} modifiers={[fillMaxWidth()]} colors={{ containerColor: colors.primaryContainer, contentColor: colors.onPrimaryContainer }}>
         <Column verticalArrangement={{ spacedBy: 6 }} modifiers={[fillMaxWidth(), paddingAll(20)]}>
           <Text color={colors.onPrimaryContainer} style={{ typography: "labelLarge" }}>
             Preview
           </Text>
-          <Text color={colors.onPrimaryContainer} style={{ typography: "headlineMedium", fontWeight: "800" }}>
-            Material 3 Expressive
+          <Text color={colors.onPrimaryContainer} style={{ typography: "headlineMedium", fontWeight: "700" }}>
+            Paper and ink
           </Text>
         </Column>
       </Card>
 
       <SectionTitle>Theme</SectionTitle>
       <SingleChoiceSegmentedButtonRow modifiers={[fillMaxWidth()]}>
-        {MODES.map((m) => (
+        {THEME_MODES.map((m) => (
           <SegmentedButton key={m.v} selected={themeMode === m.v} onClick={() => setThemeMode(m.v)}>
             <SegmentedButton.Label>
               <Text>{m.label}</Text>
@@ -46,32 +34,14 @@ export default function Appearance({ onBack }: { onBack: () => void }) {
         ))}
       </SingleChoiceSegmentedButtonRow>
 
-      <SectionTitle>Color</SectionTitle>
-      <FlowRow horizontalArrangement={{ spacedBy: 8 }} verticalArrangement={{ spacedBy: 8 }} modifiers={[fillMaxWidth()]}>
-        {PALETTES.map((p) => (
-          <FilterChip key={p.id} selected={palette === p.id} onClick={() => setPalette(p.id)}>
-            <FilterChip.Label>
-              <Text>{p.label}</Text>
-            </FilterChip.Label>
-            {palette === p.id ? (
-              <FilterChip.LeadingIcon>
-                <Icon source={ICONS.check} size={18} />
-              </FilterChip.LeadingIcon>
-            ) : null}
-          </FilterChip>
+      <SectionTitle>Accent</SectionTitle>
+      <Row horizontalArrangement={{ spacedBy: 10 }} modifiers={[fillMaxWidth()]}>
+        {ACCENT_IDS.map((id) => (
+          <Box key={id} modifiers={[size(40, 40), clip(Shapes.Circle), background(accent === id ? colors.onSurface : colors.outlineVariant), clickable(() => setAccent(id))]}>
+            <Box modifiers={[align("center"), size(accent === id ? 28 : 34, accent === id ? 28 : 34), clip(Shapes.Circle), background(ACCENT_SWATCH[id])]} />
+          </Box>
         ))}
-      </FlowRow>
-
-      <SectionTitle>Contrast</SectionTitle>
-      <SingleChoiceSegmentedButtonRow modifiers={[fillMaxWidth()]}>
-        {CONTRASTS.map((c) => (
-          <SegmentedButton key={c.v} selected={contrast === c.v} onClick={() => setContrast(c.v)}>
-            <SegmentedButton.Label>
-              <Text>{c.label}</Text>
-            </SegmentedButton.Label>
-          </SegmentedButton>
-        ))}
-      </SingleChoiceSegmentedButtonRow>
+      </Row>
     </Page>
   );
 }
