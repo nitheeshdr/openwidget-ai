@@ -90,10 +90,10 @@ function Content() {
             </TopAppBar.Title>
             <TopAppBar.Actions>
               <Row horizontalArrangement={{ spacedBy: 4 }}>
-                <FilledTonalIconButton onClick={() => setGrid(false)} colors={!grid ? undefined : { containerColor: "#00000000", contentColor: colors.onSurfaceVariant }}>
+                <FilledTonalIconButton onClick={() => setGrid(false)} {...(grid ? { colors: { containerColor: "#00000000", contentColor: colors.onSurfaceVariant } } : {})}>
                   <Icon source={ICONS.viewList} contentDescription="List view" />
                 </FilledTonalIconButton>
-                <FilledTonalIconButton onClick={() => setGrid(true)} colors={grid ? undefined : { containerColor: "#00000000", contentColor: colors.onSurfaceVariant }}>
+                <FilledTonalIconButton onClick={() => setGrid(true)} {...(!grid ? { colors: { containerColor: "#00000000", contentColor: colors.onSurfaceVariant } } : {})}>
                   <Icon source={ICONS.gridView} contentDescription="Grid view" />
                 </FilledTonalIconButton>
               </Row>
