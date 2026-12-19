@@ -27,18 +27,18 @@ interface Device {
   subscription?: { status: string; currentPeriodEnd?: string };
 }
 
-const card: React.CSSProperties = { background: "#fff", borderRadius: 20, padding: 20, boxShadow: "0 1px 3px rgba(0,0,0,.08)" };
-const btn: React.CSSProperties = { border: 0, borderRadius: 999, padding: "6px 14px", background: "#6750a4", color: "#fff", cursor: "pointer", fontWeight: 600 };
-const ghost: React.CSSProperties = { ...btn, background: "#e8def8", color: "#1d192b" };
+const card: React.CSSProperties = { background: "var(--raised)", borderRadius: 12, padding: 20, border: "1px solid var(--line)" };
+const btn: React.CSSProperties = { border: 0, borderRadius: 8, padding: "7px 14px", fontWeight: 500, background: "var(--ink)", color: "var(--raised)", cursor: "pointer" };
+const ghost: React.CSSProperties = { ...btn, background: "var(--paper)", color: "var(--ink)", border: "1px solid var(--line-2)" };
 
 function Bars({ rows, field, fmt = (n: number) => String(n) }: { rows: Row[]; field: "n" | "usd" | "calls"; fmt?: (n: number) => string }) {
   const max = Math.max(1, ...rows.map((r) => r[field] ?? 0));
-  if (!rows.length) return <p style={{ color: "#79747e" }}>No data yet</p>;
+  if (!rows.length) return <p style={{ color: "var(--ink-4)" }}>No data yet</p>;
   return (
     <div style={{ display: "flex", alignItems: "flex-end", gap: 6, height: 120 }}>
       {rows.map((r) => (
         <div key={r._id} title={`${r._id}: ${fmt(r[field] ?? 0)}`} style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "flex-end", height: "100%" }}>
-          <div style={{ background: "#6750a4", borderRadius: "8px 8px 2px 2px", height: `${((r[field] ?? 0) / max) * 100}%`, minHeight: 3 }} />
+          <div style={{ background: "var(--ink)", borderRadius: "8px 8px 2px 2px", height: `${((r[field] ?? 0) / max) * 100}%`, minHeight: 3 }} />
         </div>
       ))}
     </div>
@@ -47,9 +47,9 @@ function Bars({ rows, field, fmt = (n: number) => String(n) }: { rows: Row[]; fi
 
 function Stat({ label, value }: { label: string; value: string | number }) {
   return (
-    <div style={{ ...card, background: "#f3edf7" }}>
-      <div style={{ fontSize: 13, color: "#49454f" }}>{label}</div>
-      <div style={{ fontSize: 34, fontWeight: 700 }}>{value}</div>
+    <div style={{ ...card, background: "var(--side)" }}>
+      <div style={{ fontSize: 13, color: "var(--ink-3)" }}>{label}</div>
+      <div style={{ fontSize: 30, fontWeight: 600, letterSpacing: "-0.03em" }}>{value}</div>
     </div>
   );
 }
@@ -130,27 +130,27 @@ export default function Admin() {
   const allAi = stats?.byokShare.reduce((a, b) => a + b.n, 0) ?? 0;
 
   return (
-    <main style={{ fontFamily: "system-ui, sans-serif", background: "#fef7ff", minHeight: "100vh", padding: 24, color: "#1d1b20" }}>
+    <main style={{ fontFamily: "var(--sans)", background: "var(--paper)", minHeight: "100vh", padding: 24, color: "var(--ink)" }}>
       <div style={{ maxWidth: 1100, margin: "0 auto" }}>
-        <h1 style={{ marginTop: 0 }}>
+        <h1 style={{ marginTop: 0, fontFamily: "var(--brand-serif)", fontWeight: 400, fontSize: 30, letterSpacing: "-0.02em" }}>
           <svg width={40} height={40} viewBox="0 0 200 200" aria-hidden="true" style={{ verticalAlign: "middle", marginRight: 12 }}>
             <path d="M100.00 68.75C108.55 88.49 88.56 108.52 68.80 100.00L64.52 98.15C59.08 95.80 52.92 95.81 47.49 98.16L43.25 100.00C23.51 108.55 3.48 88.56 12.00 68.80L13.85 64.52C16.20 59.08 16.19 52.92 13.84 47.49L12.00 43.25C3.45 23.51 23.44 3.48 43.20 12.00L47.48 13.85C52.92 16.20 59.08 16.19 64.51 13.84L68.75 12.00C88.49 3.45 108.52 23.44 100.00 43.20L98.15 47.48C95.80 52.92 95.81 59.08 98.16 64.51Z" fill="#0957D0" />
             <path d="M145.29 12.00C148.89 8.05 155.11 8.05 158.71 12.00L158.71 12.00C161.10 14.62 164.80 15.61 168.19 14.54L168.19 14.54C173.28 12.91 178.67 16.03 179.81 21.25L179.81 21.25C180.57 24.72 183.28 27.43 186.75 28.19L186.75 28.19C191.97 29.33 195.09 34.72 193.46 39.81L193.46 39.81C192.39 43.20 193.38 46.90 196.00 49.29L196.00 49.29C199.95 52.89 199.95 59.11 196.00 62.71L196.00 62.71C193.38 65.10 192.39 68.80 193.46 72.19L193.46 72.19C195.09 77.28 191.97 82.67 186.75 83.81L186.75 83.81C183.28 84.57 180.57 87.28 179.81 90.75L179.81 90.75C178.67 95.97 173.28 99.09 168.19 97.46L168.19 97.46C164.80 96.39 161.10 97.38 158.71 100.00L158.71 100.00C155.11 103.95 148.89 103.95 145.29 100.00L145.29 100.00C142.90 97.38 139.20 96.39 135.81 97.46L135.81 97.46C130.72 99.09 125.33 95.97 124.19 90.75L124.19 90.75C123.43 87.28 120.72 84.57 117.25 83.81L117.25 83.81C112.03 82.67 108.91 77.28 110.54 72.19L110.54 72.19C111.61 68.80 110.62 65.10 108.00 62.71L108.00 62.71C104.05 59.11 104.05 52.89 108.00 49.29L108.00 49.29C110.62 46.90 111.61 43.20 110.54 39.81L110.54 39.81C108.91 34.72 112.03 29.33 117.25 28.19L117.25 28.19C120.72 27.43 123.43 24.72 124.19 21.25L124.19 21.25C125.33 16.03 130.72 12.91 135.81 14.54L135.81 14.54C139.20 15.61 142.90 14.62 145.29 12.00Z" fill="#0957D0" />
             <path d="M15.52 152.00A40.48 40.48 0 0 1 96.48 152.00L96.48 173.05Q96.48 190.86 80.29 190.86Q68.14 190.86 56.00 184.38Q43.86 190.86 31.71 190.86Q15.52 190.86 15.52 173.05Z" fill="#0957D0" />
             <path d="M178.05 152.00L179.01 152.30C181.69 153.15 184.18 154.49 186.36 156.27L186.36 156.27C191.97 160.82 195.02 167.81 194.55 175.02L194.55 175.06C193.78 186.84 184.00 196.00 172.20 196.00L131.80 196.00C120.00 196.00 110.22 186.84 109.45 175.06L109.45 175.02C108.98 167.81 112.03 160.82 117.64 156.27L117.64 156.27C119.82 154.49 122.31 153.15 124.99 152.30L125.95 152.00L124.99 151.70C122.31 150.85 119.82 149.51 117.64 147.73L117.64 147.73C112.03 143.18 108.98 136.19 109.45 128.98L109.45 128.94C110.22 117.16 120.00 108.00 131.80 108.00L172.20 108.00C184.00 108.00 193.78 117.16 194.55 128.94L194.55 128.98C195.02 136.19 191.97 143.18 186.36 147.73L186.36 147.73C184.18 149.51 181.69 150.85 179.01 151.70Z" fill="#0957D0" />
           </svg>
-          OpenWidget AI admin
+          OpenWidget AI <span style={{ color: "var(--ink-4)" }}>admin</span>
         </h1>
         <div style={{ display: "flex", gap: 8, marginBottom: 20 }}>
           {!authed && (
             <>
-              <input type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} style={{ padding: 10, borderRadius: 12, border: "1px solid #cac4d0", flex: 1, maxWidth: 260 }} />
-              <input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} onKeyDown={(e) => e.key === "Enter" && void signIn()} style={{ padding: 10, borderRadius: 12, border: "1px solid #cac4d0", flex: 1, maxWidth: 260 }} />
+              <input type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} style={{ padding: 10, borderRadius: 8, border: "1px solid var(--line-2)", background: "var(--paper)", flex: 1, maxWidth: 260 }} />
+              <input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} onKeyDown={(e) => e.key === "Enter" && void signIn()} style={{ padding: 10, borderRadius: 8, border: "1px solid var(--line-2)", background: "var(--paper)", flex: 1, maxWidth: 260 }} />
             </>
           )}
           <button style={btn} onClick={authed ? load : signIn}>{authed ? "Refresh" : "Sign in"}</button>
         </div>
-        {err && <p style={{ color: "#b3261e" }}>{err}</p>}
+        {err && <p style={{ color: "var(--critical)" }}>{err}</p>}
         {authed && (
           <div style={{ display: "flex", gap: 8, marginBottom: 16 }}>
             <button style={tab === "overview" ? btn : ghost} onClick={() => setTab("overview")}>Overview</button>
@@ -202,17 +202,17 @@ export default function Admin() {
             <section style={{ ...card, marginTop: 12, overflowX: "auto" }}>
               <h3 style={{ marginTop: 0 }}>Devices &amp; subscriptions</h3>
               <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
-                <input placeholder="Device id prefix" value={q} onChange={(e) => setQ(e.target.value)} style={{ padding: 8, borderRadius: 12, border: "1px solid #cac4d0" }} />
-                <select value={plan} onChange={(e) => setPlan(e.target.value)} style={{ padding: 8, borderRadius: 12 }}>
+                <input placeholder="Device id prefix" value={q} onChange={(e) => setQ(e.target.value)} style={{ padding: 8, borderRadius: 8, border: "1px solid var(--line-2)", background: "var(--paper)" }} />
+                <select value={plan} onChange={(e) => setPlan(e.target.value)} style={{ padding: 8, borderRadius: 8, border: "1px solid var(--line-2)", background: "var(--paper)" }}>
                   <option value="">All plans</option><option value="free">Free</option><option value="pro">Pro</option>
                 </select>
                 <button style={ghost} onClick={load}>Search</button>
               </div>
               <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
-                <thead><tr style={{ textAlign: "left", color: "#49454f" }}><th>Device</th><th>Plan</th><th>Credits</th><th>Last seen</th><th>Actions</th></tr></thead>
+                <thead><tr style={{ textAlign: "left", color: "var(--ink-3)" }}><th>Device</th><th>Plan</th><th>Credits</th><th>Last seen</th><th>Actions</th></tr></thead>
                 <tbody>
                   {devices.map((d) => (
-                    <tr key={d._id} style={{ borderTop: "1px solid #e7e0ec" }}>
+                    <tr key={d._id} style={{ borderTop: "1px solid var(--line)" }}>
                       <td style={{ fontFamily: "monospace" }}>{d._id.slice(0, 8)}… <small>{d.platform}</small></td>
                       <td>{d.plan}{d.subscription?.status && d.plan === "pro" ? ` (${d.subscription.status})` : ""}</td>
                       <td>{d.monthlyCredits} + {d.topupCredits}</td>
@@ -221,7 +221,7 @@ export default function Admin() {
                         {d.plan === "free" ? (
                           <button style={btn} onClick={() => act(d._id, { action: "grant_pro", days: 30 })}>Grant Pro 30d</button>
                         ) : (
-                          <button style={{ ...btn, background: "#b3261e" }} onClick={() => confirm("Cancel this subscription?") && act(d._id, { action: "revoke_pro" })}>Revoke Pro</button>
+                          <button style={{ ...btn, background: "var(--critical)" }} onClick={() => confirm("Cancel this subscription?") && act(d._id, { action: "revoke_pro" })}>Revoke Pro</button>
                         )}
                         <button style={ghost} onClick={() => act(d._id, { action: "add_credits", amount: 100 })}>+100 credits</button>
                       </td>

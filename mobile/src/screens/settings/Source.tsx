@@ -5,7 +5,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { GITHUB_ISSUES_URL, GITHUB_RELEASES_URL, GITHUB_REPO, GITHUB_URL, LICENSE_URL } from "../../config";
 import { compactNumber, fetchRepo, type RepoInfo } from "../../github";
 import { ICONS } from "../../icons";
-import { Page, NavRow, SectionTitle } from "./kit";
+import { Page, NavRow } from "./kit";
 
 const open = (url: string) => void WebBrowser.openBrowserAsync(url);
 
@@ -42,7 +42,7 @@ export default function Source({ onBack }: { onBack: () => void }) {
             {GITHUB_REPO}
           </Text>
           <Text color={colors.onSecondaryContainer} style={{ typography: "bodyMedium" }}>
-            {error ?? repo?.description ?? "Open source. Read the code, file issues, send pull requests."}
+            {error ?? repo?.description ?? "Open source"}
           </Text>
           <Row modifiers={[fillMaxWidth()]}>
             <Stat label="stars" value={repo ? compactNumber(repo.stars) : "–"} />
@@ -57,25 +57,21 @@ export default function Source({ onBack }: { onBack: () => void }) {
         <Spacer modifiers={[width(8)]} />
         <Text>Star on GitHub</Text>
       </Button>
-      <Text color={colors.onSurfaceVariant} style={{ typography: "bodySmall" }}>
-        Starring needs your GitHub account, so it opens the repository page in the browser. Tap Star there. The count above refreshes when you come back.
-      </Text>
       {error ? (
         <OutlinedButton onClick={load} modifiers={[fillMaxWidth()]}>
-          <Text>Retry loading stats</Text>
+          <Text>Retry</Text>
         </OutlinedButton>
       ) : (
         <FilledTonalButton onClick={load} modifiers={[fillMaxWidth()]}>
           <Icon source={ICONS.sync} size={18} />
           <Spacer modifiers={[width(8)]} />
-          <Text>Refresh stars</Text>
+          <Text>Refresh</Text>
         </FilledTonalButton>
       )}
 
-      <SectionTitle>Links</SectionTitle>
       <NavRow icon={ICONS.code} title="View source code" subtitle={GITHUB_URL.replace("https://", "")} onClick={() => open(GITHUB_URL)} external />
-      <NavRow icon={ICONS.receiptLong} title="Releases & changelog" onClick={() => open(GITHUB_RELEASES_URL)} external />
-      <NavRow icon={ICONS.info} title="Report a bug or request a feature" onClick={() => open(GITHUB_ISSUES_URL)} external />
+      <NavRow icon={ICONS.receiptLong} title="Releases" onClick={() => open(GITHUB_RELEASES_URL)} external />
+      <NavRow icon={ICONS.info} title="Report an issue" onClick={() => open(GITHUB_ISSUES_URL)} external />
       <NavRow icon={ICONS.shield} title="License" subtitle={repo?.license ?? undefined} onClick={() => open(LICENSE_URL)} external />
     </Page>
   );

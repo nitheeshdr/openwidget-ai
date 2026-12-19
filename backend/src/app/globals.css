@@ -1,22 +1,43 @@
+/* Paper and ink: the Naazhi design language. White canvas, charcoal ink, 1px hairlines, no shadows, Geist, Instrument Serif for the wordmark only. */
+@font-face { font-family: "Geist"; src: url("/fonts/Geist_400Regular.ttf"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Geist"; src: url("/fonts/Geist_500Medium.ttf"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Geist"; src: url("/fonts/Geist_600SemiBold.ttf"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Geist"; src: url("/fonts/Geist_700Bold.ttf"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Instrument Serif"; src: url("/fonts/InstrumentSerif-Regular.ttf"); font-weight: 400; font-display: swap; }
+
 :root {
-  --primary: #0957d0;
-  --on-primary: #fff;
-  --primary-container: #d8e2ff;
-  --on-primary-container: #001a41;
-  --secondary-container: #dce2f9;
-  --tertiary-container: #f3daff;
-  --surface: #faf9fd;
-  --surface-container: #eeedf1;
-  --surface-container-high: #e8e7eb;
-  --on-surface: #1a1b20;
-  --on-surface-variant: #44474f;
-  --outline: #74777f;
-  --outline-variant: #c4c6d0;
-  --error: #ba1a1a;
-  --font: "Google Sans", "Product Sans", Roboto, "Helvetica Neue", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --paper: #ffffff;
+  --side: #f7f7f7;
+  --raised: #ffffff;
+  --ink: #242424;
+  --ink-2: #4a4a4a;
+  --ink-3: #6b6b6b;
+  --ink-4: #8f8f8f;
+  --ink-5: #ababab;
+  --line: #ebebeb;
+  --line-2: #dedede;
+  --hover: rgba(36, 36, 36, 0.05);
+  --press: rgba(36, 36, 36, 0.08);
+  --critical: #c13d3d;
+  --critical-bg: #f9ecec;
+  --success: #2d8a5e;
+  --success-bg: #eaf5ef;
+  --coral: #e06449;
+  --brand: #0957d0;
+  --focus: rgba(9, 87, 208, 0.55);
+  --r1: 8px; --r2: 10px; --r3: 12px; --r4: 16px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --sans: "Geist", -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --brand-serif: "Instrument Serif", "Times New Roman", serif;
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
-body { margin: 0; font-family: var(--font); color: var(--on-surface); background: var(--surface); -webkit-font-smoothing: antialiased; }
+body { margin: 0; font-family: var(--sans); color: var(--ink); background: var(--paper); -webkit-font-smoothing: antialiased; font-size: 15px; line-height: 1.5; }
 a { color: inherit; }
-button { font-family: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+code { font-family: var(--mono); font-size: .86em; background: var(--side); padding: 1px 6px; border-radius: 4px; }
+h1, h2, h3, h4, p { margin: 0; }
+h1, h2, h3, h4 { font-weight: 600; letter-spacing: -0.025em; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } html { scroll-behavior: auto; } }

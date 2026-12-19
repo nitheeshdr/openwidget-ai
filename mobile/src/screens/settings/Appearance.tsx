@@ -32,9 +32,6 @@ export default function Appearance({ onBack }: { onBack: () => void }) {
           <Text color={colors.onPrimaryContainer} style={{ typography: "headlineMedium", fontWeight: "800" }}>
             Material 3 Expressive
           </Text>
-          <Text color={colors.onPrimaryContainer} style={{ typography: "bodyMedium" }}>
-            {palette === "dynamic" ? "Colors follow your wallpaper (Android 12+)." : "A full tonal palette is generated from the color you pick."}
-          </Text>
         </Column>
       </Card>
 

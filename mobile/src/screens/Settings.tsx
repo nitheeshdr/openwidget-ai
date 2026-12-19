@@ -1,7 +1,7 @@
-import { BackHandler, Card, Column, Text, useMaterialColors } from "@expo/ui/jetpack-compose";
+import { Card, Column, Text, useMaterialColors } from "@expo/ui/jetpack-compose";
 import { fillMaxWidth, paddingAll } from "@expo/ui/jetpack-compose/modifiers";
 import React, { useEffect, useState } from "react";
-import { GITHUB_REPO } from "../config";
+import { BackHandler } from "react-native";
 import { APP_VERSION } from "../github";
 import { ICONS } from "../icons";
 import { useApp, type SettingsPage } from "../state";
@@ -16,7 +16,7 @@ import { NavRow, Page, SectionTitle } from "./settings/kit";
 
 function Content() {
   const colors = useMaterialColors();
-  const { me, byok, update, themeMode, settingsTarget, openSettings, tab } = useApp();
+  const { me, byok, update, settingsTarget, openSettings, tab } = useApp();
   const [page, setPage] = useState<SettingsPage | null>(null);
 
   // Deep links from toasts ("Get credits", "See plans") land on a specific page.
@@ -28,17 +28,18 @@ function Content() {
   }, [settingsTarget, openSettings]);
 
   const back = () => setPage(null);
-  // Only intercept Back while this tab is visible and a sub-page is open.
-  const handler = <BackHandler enabled={tab === 2 && page !== null} onBack={back} />;
+  // Only intercept Android Back while this tab is visible and a sub-page is open.
+  useEffect(() => {
+    if (tab !== 2 || page === null) return;
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+      setPage(null);
+      return true;
+    });
+    return () => sub.remove();
+  }, [tab, page]);
 
   const sub = page === "billing" ? <Billing onBack={back} /> : page === "appearance" ? <Appearance onBack={back} /> : page === "source" ? <Source onBack={back} /> : page === "updates" ? <Updates onBack={back} /> : page === "privacy" ? <Privacy onBack={back} /> : page === "about" ? <About onBack={back} /> : null;
-  if (sub)
-    return (
-      <>
-        {handler}
-        {sub}
-      </>
-    );
+  if (sub) return sub;
 
   const plan = me ? me.pricing.plans[me.plan].name : "…";
   return (
@@ -53,17 +54,17 @@ function Content() {
       </Card>
 
       <SectionTitle>Account</SectionTitle>
-      <NavRow icon={ICONS.creditCard} title="Billing & plan" subtitle="Subscription, top-ups, or bring your own key" onClick={() => setPage("billing")} />
+      <NavRow icon={ICONS.creditCard} title="Billing & plan" onClick={() => setPage("billing")} />
 
       <SectionTitle>Personalize</SectionTitle>
-      <NavRow icon={ICONS.palette} title="Appearance" subtitle={`${themeMode === "system" ? "Auto" : themeMode === "dark" ? "Dark" : "Light"} · color & contrast`} onClick={() => setPage("appearance")} />
+      <NavRow icon={ICONS.palette} title="Appearance" onClick={() => setPage("appearance")} />
 
       <SectionTitle>Open source</SectionTitle>
-      <NavRow icon={ICONS.code} title="Source code & GitHub" subtitle={`${GITHUB_REPO} · star the project`} onClick={() => setPage("source")} />
-      <NavRow icon={ICONS.update} title="Updates" subtitle={update ? `Version ${update.version} available` : `Version ${APP_VERSION} · from GitHub releases`} badge={update ? "NEW" : undefined} onClick={() => setPage("updates")} />
+      <NavRow icon={ICONS.code} title="Source code & GitHub" onClick={() => setPage("source")} />
+      <NavRow icon={ICONS.update} title="Updates" subtitle={update ? `${update.version} available` : APP_VERSION} badge={update ? "NEW" : undefined} onClick={() => setPage("updates")} />
 
       <SectionTitle>More</SectionTitle>
-      <NavRow icon={ICONS.shield} title="Privacy & data" subtitle="Analytics, export, delete" onClick={() => setPage("privacy")} />
+      <NavRow icon={ICONS.shield} title="Privacy & data" onClick={() => setPage("privacy")} />
       <NavRow icon={ICONS.info} title="About" onClick={() => setPage("about")} />
     </Page>
   );

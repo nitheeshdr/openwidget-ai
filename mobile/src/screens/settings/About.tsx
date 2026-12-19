@@ -36,9 +36,6 @@ export default function About({ onBack }: { onBack: () => void }) {
           <Text color={colors.onPrimaryContainer} style={{ typography: "headlineMedium", fontWeight: "800" }}>
             OpenWidget AI
           </Text>
-          <Text color={colors.onPrimaryContainer} style={{ typography: "bodyMedium" }}>
-            Describe a widget and the AI builds it. Open source, no login.
-          </Text>
           <Text color={colors.onPrimaryContainer} style={{ typography: "titleMedium", fontWeight: "700" }}>{`Version ${APP_VERSION}`}</Text>
         </Column>
       </Card>
@@ -55,9 +52,6 @@ export default function About({ onBack }: { onBack: () => void }) {
       <NavRow icon={ICONS.info} title="Report an issue" onClick={() => open(GITHUB_ISSUES_URL)} external />
       <NavRow icon={ICONS.shield} title="License" onClick={() => open(LICENSE_URL)} external />
 
-      <Text color={colors.onSurfaceVariant} style={{ typography: "bodySmall" }}>
-        No login: your plan and credits belong to this device's anonymous ID, so reinstalling the app starts fresh. Made by Setups Works.
-      </Text>
     </Page>
   );
 }

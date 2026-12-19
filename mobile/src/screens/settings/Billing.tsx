@@ -86,8 +86,8 @@ export default function Billing({ onBack }: { onBack: () => void }) {
         <Column verticalArrangement={{ spacedBy: 6 }} modifiers={[fillMaxWidth(), paddingAll(16)]}>
           <Text style={{ typography: "titleMedium", fontWeight: "800" }}>{p?.name ?? id}</Text>
           <Text style={{ typography: "headlineSmall", fontWeight: "800" }}>{p ? (p.price === 0 ? "Free" : `${money(p.price)}/mo`) : "–"}</Text>
-          <Text style={{ typography: "bodySmall" }}>{p ? `${p.monthlyCredits} credits / month` : ""}</Text>
-          <Text style={{ typography: "bodySmall" }}>{p ? `Up to ${p.maxWidgets} widgets` : ""}</Text>
+          <Text style={{ typography: "bodySmall" }}>{p ? `${p.monthlyCredits} credits` : ""}</Text>
+          <Text style={{ typography: "bodySmall" }}>{p ? `${p.maxWidgets} widgets` : ""}</Text>
           {current ? (
             <Text color={colors.primary} style={{ typography: "labelLarge", fontWeight: "700" }}>
               Current plan
@@ -135,10 +135,10 @@ export default function Billing({ onBack }: { onBack: () => void }) {
         <>
           <Text color={colors.onSurfaceVariant} style={{ typography: "bodyMedium" }}>
             {me.subscription?.cancelAtPeriodEnd
-              ? `Cancelled. Pro stays until ${me.subscription.currentPeriodEnd ? new Date(me.subscription.currentPeriodEnd).toLocaleDateString() : "the period ends"}.`
+              ? `Ends ${me.subscription.currentPeriodEnd ? new Date(me.subscription.currentPeriodEnd).toLocaleDateString() : "soon"}`
               : me.subscription?.currentPeriodEnd
-                ? `Renews on ${new Date(me.subscription.currentPeriodEnd).toLocaleDateString()}.`
-                : "Pro is active."}
+                ? `Renews ${new Date(me.subscription.currentPeriodEnd).toLocaleDateString()}`
+                : "Pro active"}
           </Text>
           {me.subscription?.cancelAtPeriodEnd ? null : (
             <FilledTonalButton onClick={() => setConfirmCancel(true)} enabled={!!me.billingLive && busy !== "portal"} modifiers={[fillMaxWidth(), height(48)]}>
@@ -154,10 +154,7 @@ export default function Billing({ onBack }: { onBack: () => void }) {
         </Button>
       )}
 
-      <SectionTitle>Top up credits</SectionTitle>
-      <Text color={colors.onSurfaceVariant} style={{ typography: "bodyMedium" }}>
-        {`One-time packs that never expire. A chat costs ${pricing?.costs.chat ?? 1}, a widget ${pricing?.costs.widget ?? 3}.`}
-      </Text>
+      <SectionTitle>Top up</SectionTitle>
       <Row horizontalArrangement={{ spacedBy: 10 }} modifiers={[fillMaxWidth()]}>
         {(["s", "m", "l"] as const).map((p) => (
           <Card key={p} modifiers={[weight(1), clickable(() => void buy(`t${p}`, { kind: "topup", pack: p }))]} colors={{ containerColor: colors.secondaryContainer, contentColor: colors.onSecondaryContainer }}>
@@ -172,13 +169,9 @@ export default function Billing({ onBack }: { onBack: () => void }) {
         ))}
       </Row>
 
-      <SectionTitle>Or bring your own key</SectionTitle>
+      <SectionTitle>Your own API key</SectionTitle>
       <OutlinedCard modifiers={[fillMaxWidth()]}>
         <Column verticalArrangement={{ spacedBy: 8 }} modifiers={[fillMaxWidth(), paddingAll(16)]}>
-          <Text color={colors.onSurfaceVariant}>
-            Use your own OpenAI, Anthropic or Groq API key for unlimited chat and widgets with no credits. It stays in this device's secure storage and is forwarded with each request. Our server never
-            stores it.
-          </Text>
           {byok ? (
             <TextButton onClick={() => void saveByok(null)} modifiers={[fillMaxWidth()]}>
               <Icon source={ICONS.key} size={18} tint={colors.error} />
@@ -189,7 +182,7 @@ export default function Billing({ onBack }: { onBack: () => void }) {
             <>
               <OutlinedTextField value={keyInput} singleLine visualTransformation="password" keyboardOptions={{ capitalization: "none", autoCorrectEnabled: false, imeAction: "done" }} modifiers={[fillMaxWidth()]}>
                 <OutlinedTextField.Label>
-                  <Text>OpenAI, Anthropic or Groq key</Text>
+                  <Text>API key</Text>
                 </OutlinedTextField.Label>
               </OutlinedTextField>
               <FilledTonalButton onClick={saveKey} modifiers={[fillMaxWidth(), height(48)]}>
@@ -207,7 +200,7 @@ export default function Billing({ onBack }: { onBack: () => void }) {
             <Text>Cancel Pro?</Text>
           </AlertDialog.Title>
           <AlertDialog.Text>
-            <Text>You keep Pro and your credits until the current billing period ends. It won't renew after that.</Text>
+            <Text>Pro stays until the period ends.</Text>
           </AlertDialog.Text>
           <AlertDialog.ConfirmButton>
             <TextButton onClick={() => void cancel()}>

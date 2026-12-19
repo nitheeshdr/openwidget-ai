@@ -16,11 +16,8 @@ export default function Privacy({ onBack }: { onBack: () => void }) {
     <Page title="Privacy & data" onBack={onBack}>
       <ListItem>
         <ListItem.HeadlineContent>
-          <Text>Anonymous usage analytics</Text>
+          <Text>Usage analytics</Text>
         </ListItem.HeadlineContent>
-        <ListItem.SupportingContent>
-          <Text>Helps improve the app. No personal data, no ads.</Text>
-        </ListItem.SupportingContent>
         <ListItem.TrailingContent>
           <Switch value={analytics} onCheckedChange={setAnalytics} />
         </ListItem.TrailingContent>
@@ -37,9 +34,6 @@ export default function Privacy({ onBack }: { onBack: () => void }) {
         <ListItem.HeadlineContent>
           <Text color={colors.error}>Delete all my data</Text>
         </ListItem.HeadlineContent>
-        <ListItem.SupportingContent>
-          <Text>Removes widgets, chat and your anonymous ID from this device and our servers.</Text>
-        </ListItem.SupportingContent>
         <ListItem.LeadingContent>
           <Icon source={ICONS.deleteForever} tint={colors.error} />
         </ListItem.LeadingContent>
@@ -54,7 +48,7 @@ export default function Privacy({ onBack }: { onBack: () => void }) {
             <Text>Delete everything?</Text>
           </AlertDialog.Title>
           <AlertDialog.Text>
-            <Text>This permanently deletes your widgets, chat history and device record, and cancels any active subscription. It can't be undone.</Text>
+            <Text>Widgets, chat and your device record are removed. This can't be undone.</Text>
           </AlertDialog.Text>
           <AlertDialog.ConfirmButton>
             <TextButton

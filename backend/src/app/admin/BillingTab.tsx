@@ -3,10 +3,10 @@
 import { useCallback, useEffect, useState } from "react";
 
 type Api = (path: string, init?: RequestInit) => Promise<any>;
-const card: React.CSSProperties = { background: "#fff", borderRadius: 20, padding: 20, boxShadow: "0 1px 3px rgba(0,0,0,.08)" };
-const btn: React.CSSProperties = { border: 0, borderRadius: 999, padding: "6px 14px", background: "#6750a4", color: "#fff", cursor: "pointer", fontWeight: 600 };
-const ghost: React.CSSProperties = { ...btn, background: "#e8def8", color: "#1d192b" };
-const input: React.CSSProperties = { padding: 8, borderRadius: 12, border: "1px solid #cac4d0", width: 90 };
+const card: React.CSSProperties = { background: "var(--raised)", borderRadius: 12, padding: 20, border: "1px solid var(--line)" };
+const btn: React.CSSProperties = { border: 0, borderRadius: 8, padding: "7px 14px", fontWeight: 500, background: "var(--ink)", color: "var(--raised)", cursor: "pointer" };
+const ghost: React.CSSProperties = { ...btn, background: "var(--paper)", color: "var(--ink)", border: "1px solid var(--line-2)" };
+const input: React.CSSProperties = { padding: 8, borderRadius: 8, border: "1px solid var(--line-2)", background: "var(--paper)", width: 90 };
 const sym: Record<string, string> = { INR: "₹", USD: "$", EUR: "€", GBP: "£" };
 
 interface Pricing {
@@ -17,7 +17,7 @@ interface Pricing {
 }
 
 function Pill({ ok, children }: { ok: boolean; children: React.ReactNode }) {
-  return <span style={{ background: ok ? "#c8f2cf" : "#f9dedc", color: ok ? "#0b4a1a" : "#8c1d18", borderRadius: 999, padding: "2px 10px", fontSize: 13, fontWeight: 600 }}>{children}</span>;
+  return <span style={{ background: ok ? "var(--success-bg)" : "var(--critical-bg)", color: ok ? "var(--success)" : "var(--critical)", borderRadius: 6, padding: "2px 8px", fontSize: 12, fontWeight: 500 }}>{children}</span>;
 }
 
 export default function BillingTab({ api }: { api: Api }) {
@@ -71,15 +71,15 @@ export default function BillingTab({ api }: { api: Api }) {
         </div>
         {r.configured ? <div>Key: <code>{r.keyId}</code></div> : <div>Set <code>RAZORPAY_KEY_ID</code> and <code>RAZORPAY_KEY_SECRET</code> in <code>backend/.env</code>, then restart.</div>}
         <div style={{ marginTop: 6 }}>Webhook URL: <code>{r.webhookUrl}</code></div>
-        <small style={{ color: "#49454f" }}>
+        <small style={{ color: "var(--ink-3)" }}>
           Razorpay dashboard → Settings → Webhooks. Events: payment_link.paid, subscription.activated, subscription.charged, subscription.cancelled, subscription.completed, subscription.halted. The secret must equal <code>RAZORPAY_WEBHOOK_SECRET</code>.
         </small>
       </section>
 
       <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(160px,1fr))", gap: 12 }}>
-        <div style={{ ...card, background: "#f3edf7" }}><div style={{ fontSize: 13 }}>Monthly recurring</div><div style={{ fontSize: 30, fontWeight: 700 }}>{c}{data.mrr}</div></div>
+        <div style={{ ...card, background: "var(--side)" }}><div style={{ fontSize: 13 }}>Monthly recurring</div><div style={{ fontSize: 28, fontWeight: 600, letterSpacing: "-0.03em" }}>{c}{data.mrr}</div></div>
         {data.totals.map((t: any) => (
-          <div key={t._id} style={{ ...card, background: "#f3edf7" }}><div style={{ fontSize: 13 }}>{t._id} · 30d ({t.n})</div><div style={{ fontSize: 30, fontWeight: 700 }}>{c}{Math.round(t.amount * 100) / 100}</div></div>
+          <div key={t._id} style={{ ...card, background: "var(--side)" }}><div style={{ fontSize: 13 }}>{t._id} · 30d ({t.n})</div><div style={{ fontSize: 28, fontWeight: 600, letterSpacing: "-0.03em" }}>{c}{Math.round(t.amount * 100) / 100}</div></div>
         ))}
       </section>
 
@@ -98,22 +98,22 @@ export default function BillingTab({ api }: { api: Api }) {
           <button style={ghost} onClick={() => setDraft(data.pricing)}>Reset</button>
           <span>{msg}</span>
         </div>
-        <small style={{ color: "#49454f" }}>Changing the Pro price creates a new Razorpay plan automatically. Existing subscribers keep their current price.</small>
+        <small style={{ color: "var(--ink-3)" }}>Changing the Pro price creates a new Razorpay plan automatically. Existing subscribers keep their current price.</small>
       </section>
 
       <section style={{ ...card, overflowX: "auto" }}>
         <h3 style={{ marginTop: 0 }}>Subscriptions ({data.subscribers.length})</h3>
         <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
-          <thead><tr style={{ textAlign: "left", color: "#49454f" }}><th>Device</th><th>Plan</th><th>Status</th><th>Renews / ends</th><th>Razorpay id</th><th /></tr></thead>
+          <thead><tr style={{ textAlign: "left", color: "var(--ink-3)" }}><th>Device</th><th>Plan</th><th>Status</th><th>Renews / ends</th><th>Razorpay id</th><th /></tr></thead>
           <tbody>
             {data.subscribers.map((d: any) => (
-              <tr key={d._id} style={{ borderTop: "1px solid #e7e0ec" }}>
+              <tr key={d._id} style={{ borderTop: "1px solid var(--line)" }}>
                 <td style={{ fontFamily: "monospace" }}>{d._id.slice(0, 8)}…</td>
                 <td>{d.plan}</td>
                 <td>{d.subscription?.status}{d.subscription?.cancelAtPeriodEnd ? " (cancels at period end)" : ""}</td>
                 <td>{d.subscription?.currentPeriodEnd ? new Date(d.subscription.currentPeriodEnd).toLocaleDateString() : "–"}</td>
                 <td style={{ fontFamily: "monospace" }}>{d.subscription?.razorpaySubscriptionId ?? "–"}</td>
-                <td>{d.plan === "pro" && <button style={{ ...btn, background: "#b3261e" }} onClick={() => revoke(d._id)}>Cancel now</button>}</td>
+                <td>{d.plan === "pro" && <button style={{ ...btn, background: "var(--critical)" }} onClick={() => revoke(d._id)}>Cancel now</button>}</td>
               </tr>
             ))}
           </tbody>
@@ -123,10 +123,10 @@ export default function BillingTab({ api }: { api: Api }) {
       <section style={{ ...card, overflowX: "auto" }}>
         <h3 style={{ marginTop: 0 }}>Recent payments</h3>
         <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
-          <thead><tr style={{ textAlign: "left", color: "#49454f" }}><th>When</th><th>Type</th><th>Amount</th><th>Credits</th><th>Device</th><th>Payment id</th></tr></thead>
+          <thead><tr style={{ textAlign: "left", color: "var(--ink-3)" }}><th>When</th><th>Type</th><th>Amount</th><th>Credits</th><th>Device</th><th>Payment id</th></tr></thead>
           <tbody>
             {data.payments.map((p: any) => (
-              <tr key={p._id} style={{ borderTop: "1px solid #e7e0ec" }}>
+              <tr key={p._id} style={{ borderTop: "1px solid var(--line)" }}>
                 <td>{new Date(p.ts).toLocaleString()}</td><td>{p.kind}</td>
                 <td>{sym[p.currency ?? "USD"] ?? ""}{p.amount ?? p.amountUsd}</td><td>{p.credits ?? "–"}</td>
                 <td style={{ fontFamily: "monospace" }}>{p.deviceId.slice(0, 8)}…</td><td style={{ fontFamily: "monospace" }}>{p._id}</td>
@@ -134,7 +134,7 @@ export default function BillingTab({ api }: { api: Api }) {
             ))}
           </tbody>
         </table>
-        {!data.payments.length && <p style={{ color: "#79747e" }}>No payments yet</p>}
+        {!data.payments.length && <p style={{ color: "var(--ink-4)" }}>No payments yet</p>}
       </section>
     </div>
   );

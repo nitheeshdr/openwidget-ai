@@ -2,11 +2,10 @@ import { Button, Card, Column, FilledTonalButton, Icon, ListItem, OutlinedCard, 
 import { fillMaxWidth, height, paddingAll, width } from "@expo/ui/jetpack-compose/modifiers";
 import * as WebBrowser from "expo-web-browser";
 import React, { useState } from "react";
-import { GITHUB_RELEASES_URL } from "../../config";
 import { APP_VERSION } from "../../github";
 import { ICONS } from "../../icons";
 import { useApp } from "../../state";
-import { Page, SectionTitle } from "./kit";
+import { Page } from "./kit";
 
 export default function Updates({ onBack }: { onBack: () => void }) {
   const colors = useMaterialColors();
@@ -34,7 +33,7 @@ export default function Updates({ onBack }: { onBack: () => void }) {
           <Text style={{ typography: "labelLarge" }}>{update ? "Update available" : "Installed version"}</Text>
           <Text style={{ typography: "displaySmall", fontWeight: "800" }}>{update ? update.version : APP_VERSION}</Text>
           <Text style={{ typography: "bodyMedium" }}>
-            {update ? `You have ${APP_VERSION}. Released ${new Date(update.publishedAt).toLocaleDateString()}.` : checkedAt ? `Up to date · checked ${checkedAt.toLocaleTimeString()}` : "Checks GitHub releases for a newer build."}
+            {update ? `You have ${APP_VERSION}` : checkedAt ? "Up to date" : ""}
           </Text>
         </Column>
       </Card>
@@ -45,7 +44,7 @@ export default function Updates({ onBack }: { onBack: () => void }) {
             <OutlinedCard modifiers={[fillMaxWidth()]}>
               <Column verticalArrangement={{ spacedBy: 6 }} modifiers={[fillMaxWidth(), paddingAll(16)]}>
                 <Text style={{ typography: "titleMedium", fontWeight: "700" }}>{update.name}</Text>
-                <Text color={colors.onSurfaceVariant}>{update.notes.slice(0, 600)}</Text>
+                <Text color={colors.onSurfaceVariant}>{update.notes.slice(0, 240)}</Text>
               </Column>
             </OutlinedCard>
           ) : null}
@@ -54,9 +53,6 @@ export default function Updates({ onBack }: { onBack: () => void }) {
             <Spacer modifiers={[width(8)]} />
             <Text>{update.apkUrl ? "Download & install" : "Open release"}</Text>
           </Button>
-          <Text color={colors.onSurfaceVariant} style={{ typography: "bodySmall" }}>
-            Android asks you to confirm the install; your widgets and settings are kept.
-          </Text>
         </>
       ) : (
         <FilledTonalButton onClick={() => void check()} enabled={!checking} modifiers={[fillMaxWidth(), height(52)]}>
@@ -66,21 +62,14 @@ export default function Updates({ onBack }: { onBack: () => void }) {
         </FilledTonalButton>
       )}
 
-      <SectionTitle>Automatic updates</SectionTitle>
       <ListItem>
         <ListItem.HeadlineContent>
-          <Text>Check on app start</Text>
+          <Text>Check automatically</Text>
         </ListItem.HeadlineContent>
-        <ListItem.SupportingContent>
-          <Text>Looks at the latest GitHub release and offers it as a notification. Nothing installs without your OK.</Text>
-        </ListItem.SupportingContent>
         <ListItem.TrailingContent>
           <Switch value={autoUpdate} onCheckedChange={setAutoUpdate} />
         </ListItem.TrailingContent>
       </ListItem>
-      <FilledTonalButton onClick={() => void WebBrowser.openBrowserAsync(GITHUB_RELEASES_URL)} modifiers={[fillMaxWidth()]}>
-        <Text>All releases</Text>
-      </FilledTonalButton>
     </Page>
   );
 }
