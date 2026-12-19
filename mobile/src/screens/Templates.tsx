@@ -10,6 +10,7 @@ import {
   LazyRow,
   OutlinedTextField,
   Row,
+  Shape,
   Spacer,
   Surface,
   Text,
@@ -108,7 +109,7 @@ function Content() {
         </TopAppBar>
 
         <Column verticalArrangement={{ spacedBy: 10 }} modifiers={[fillMaxWidth(), padding(16, 4, 16, 8)]}>
-          <OutlinedTextField value={query} singleLine onValueChange={setQ} modifiers={[fillMaxWidth()]} keyboardOptions={{ capitalization: "none", imeAction: "search" }}>
+          <OutlinedTextField value={query} singleLine shape={Shape.Pill({})} onValueChange={setQ} modifiers={[fillMaxWidth()]} keyboardOptions={{ capitalization: "none", imeAction: "search" }}>
             <OutlinedTextField.Placeholder>
               <Text>Search templates</Text>
             </OutlinedTextField.Placeholder>
