@@ -64,6 +64,19 @@ On a physical phone set `EXPO_PUBLIC_API_URL=http://<your-LAN-ip>:3000`. The And
 | `BILLING_CURRENCY` | Defaults to `INR` |
 | `DEV_FAKE_BILLING=1` | With no Razorpay keys, purchases apply instantly for testing |
 
+## Releasing
+
+Releases are built by GitHub Actions. Open **Actions → Release APK → Run workflow** and choose `patch`, `minor`, `major` or an exact version such as `1.4.0`. The workflow:
+
+1. bumps `version` and `android.versionCode` in `mobile/app.json` (`scripts/bump-version.mjs`),
+2. builds a release APK,
+3. commits the bump, tags `vX.Y.Z` and pushes,
+4. publishes a GitHub release with `OpenWidget-AI-X.Y.Z.apk` and its checksum.
+
+Set these repository secrets to sign with your own key: `ANDROID_KEYSTORE_BASE64` (`base64 -i release.keystore`), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. Without them the APK is debug-signed, and can't update a build signed with a real key. Set the repository variable `API_URL` to your backend URL so the app talks to it.
+
+The app's update check and the website's **Download** button both read the latest release, so a new release shows up without a deploy. `/download` on the backend serves the newest APK. While the repository is private, set `GITHUB_TOKEN` on the backend so it can fetch the file.
+
 ## Billing (Razorpay)
 
 - **Pro** is a Razorpay Subscription (monthly, auto-renewing). A plan is created on first use for the current price and reused afterwards.

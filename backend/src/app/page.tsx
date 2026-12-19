@@ -2,7 +2,10 @@ import Link from "next/link";
 import { Logo } from "./admin/Logo";
 import { Icon } from "./ui";
 import { PLANS, TOPUPS, money } from "@/lib/plans";
+import { latestRelease } from "@/lib/release";
 import "./landing.css";
+
+export const revalidate = 300;
 
 const Brand = () => (
   <Link href="/" className="l-brand">
@@ -11,7 +14,8 @@ const Brand = () => (
   </Link>
 );
 
-export default function Home() {
+export default async function Home() {
+  const rel = await latestRelease();
   return (
     <>
       <nav className="l-nav">
@@ -23,7 +27,7 @@ export default function Home() {
             <a href="#pricing">Pricing</a>
             <a href="#faq">FAQ</a>
           </div>
-          <a className="btn fill sm" href="#get">Get the app</a>
+          <a className="btn fill sm" href={rel?.apk ? "/download" : "#get"}>Get the app</a>
         </div>
       </nav>
 
@@ -38,7 +42,11 @@ export default function Home() {
               Describe a widget in plain words and OpenWidget AI builds it for you: trackers, countdowns, checklists and more. No account, no setup.
             </p>
             <div className="cta" id="get">
-              <a className="btn fill" href="#pricing">Start free</a>
+              {rel?.apk ? (
+                <a className="btn fill" href="/download">Download for Android · v{rel.version}</a>
+              ) : (
+                <a className="btn fill" href="#pricing">Start free</a>
+              )}
               <a className="btn tonal" href="#how">See how it works</a>
             </div>
             <p className="fine">Free plan · {PLANS.free.monthlyCredits} AI credits every month · No login</p>
