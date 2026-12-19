@@ -1,0 +1,119 @@
+import { Box, SnackbarHost, Surface, type SnackbarHostRef } from "@expo/ui/jetpack-compose";
+import { align, fillMaxSize, fillMaxWidth } from "@expo/ui/jetpack-compose/modifiers";
+import { StatusBar } from "expo-status-bar";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { StyleSheet, View, useColorScheme } from "react-native";
+import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
+import { track } from "./src/analytics";
+import { Splash } from "./src/components/Splash";
+import Home from "./src/screens/Home";
+import Onboarding from "./src/screens/Onboarding";
+import Settings from "./src/screens/Settings";
+import Studio from "./src/screens/Studio";
+import { FloatingNav, NAV_SPACE } from "./src/components/FloatingNav";
+import { AppProvider, useApp } from "./src/state";
+import { AppHost } from "./src/ui";
+
+// Index = screen order. The bar shows Widgets and Settings in the capsule, and Create (build + chat in one) as its own round button.
+const TABS = [
+  { key: "widgets", label: "Widgets", icon: "widgets" as const, index: 0 },
+  { key: "create", label: "Create", icon: "flare" as const, index: 1 },
+  { key: "settings", label: "Settings", icon: "settings" as const, index: 2 },
+];
+const SCREENS = [Home, Studio, Settings];
+const BAR_TABS = [TABS[0], TABS[2]];
+
+/** Material 3 snackbar for toasts (with optional action). */
+function Toasts() {
+  const { toast, hideToast } = useApp();
+  const ref = useRef<SnackbarHostRef>(null);
+  useEffect(() => {
+    if (!toast) return;
+    void (async () => {
+      const result = await ref.current?.showSnackbar({
+        message: toast.msg,
+        actionLabel: toast.action?.label,
+        duration: toast.action ? "long" : "short",
+      });
+      if (result === "actionPerformed") toast.action?.run();
+      hideToast();
+    })();
+  }, [toast, hideToast]);
+  return (
+    <AppHost matchContents={{ vertical: true }} style={{ position: "absolute", left: 0, right: 0, bottom: 100 }}>
+      <Box modifiers={[align("bottomCenter"), fillMaxWidth()]}>
+        <SnackbarHost ref={ref} />
+      </Box>
+    </AppHost>
+  );
+}
+
+/** Theme-coloured page background: the Material 3 surface, so light/dark follow the palette with no hex values. */
+function Background() {
+  return (
+    <AppHost style={StyleSheet.absoluteFill}>
+      <Surface modifiers={[fillMaxSize()]}>
+        <Box modifiers={[fillMaxSize()]} />
+      </Surface>
+    </AppHost>
+  );
+}
+
+function Shell() {
+  const system = useColorScheme();
+  const insets = useSafeAreaInsets();
+  const { ready, onboarded, themeMode, tab, goTab } = useApp();
+  const [splashDone, setSplashDone] = useState(false);
+  const endSplash = useCallback(() => setSplashDone(true), []);
+  const dark = themeMode === "system" ? system === "dark" : themeMode === "dark";
+
+  useEffect(() => {
+    if (onboarded) track("tab_view", { tab: TABS[tab].key });
+  }, [tab, onboarded]);
+
+
+  const body = !ready ? null : !onboarded ? (
+    <View style={{ flex: 1 }}>
+      <Onboarding />
+    </View>
+  ) : null;
+  if (!ready || !onboarded) {
+    return (
+      <View style={{ flex: 1 }}>
+        <Background />
+        <StatusBar style={splashDone ? (dark ? "light" : "dark") : "dark"} />
+        {body}
+        {!splashDone ? <Splash ready={ready} onDone={endSplash} /> : null}
+      </View>
+    );
+  }
+
+  return (
+    <View style={{ flex: 1, paddingTop: insets.top }}>
+      <Background />
+      <StatusBar style={dark ? "light" : "dark"} />
+      <View style={{ flex: 1, paddingBottom: tab === 1 ? NAV_SPACE + insets.bottom : 0 }}>
+        {/* Keep every tab mounted so Create/Chat state survives tab switches. */}
+        {SCREENS.map((Screen, i) => (
+          <View key={TABS[i].key} style={{ flex: 1, display: tab === i ? "flex" : "none" }}>
+            <Screen />
+          </View>
+        ))}
+      </View>
+
+      <FloatingNav tabs={BAR_TABS} action={TABS[1]} current={tab} onGo={goTab} />
+      <Toasts />
+      {!splashDone ? <Splash ready onDone={endSplash} /> : null}
+    </View>
+  );
+}
+
+export default function App() {
+  return (
+    <SafeAreaProvider>
+      <AppProvider>
+        <Shell />
+      </AppProvider>
+    </SafeAreaProvider>
+  );
+}

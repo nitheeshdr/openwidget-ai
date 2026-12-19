@@ -1,0 +1,57 @@
+import type { WidgetSpecInput } from "@openwidget/shared";
+
+// One schema for app + API: the zod schema lives in @openwidget/shared.
+export type WidgetSpec = WidgetSpecInput;
+export type Block = WidgetSpec["blocks"][number];
+export type WidgetColor = NonNullable<WidgetSpec["color"]>;
+
+export interface WidgetState {
+  counters: Record<number, number>;
+  checks: Record<string, boolean>;
+}
+
+export interface StoredWidget {
+  id: string;
+  spec: WidgetSpec;
+  prompt: string;
+  createdAt: number;
+  pinned?: boolean;
+  state: WidgetState;
+}
+
+export interface Credits {
+  monthly: number;
+  topup: number;
+  total: number;
+  resetsAt: string;
+}
+
+export interface Me {
+  deviceId: string;
+  plan: "free" | "pro";
+  credits: Credits;
+  subscription: { status: string; currentPeriodEnd: string | null; cancelAtPeriodEnd?: boolean } | null;
+  maxWidgets: number;
+  serverAi: boolean;
+  billingLive: boolean;
+  pricing: {
+    currency: string;
+    plans: Record<"free" | "pro", { name: string; monthlyCredits: number; price: number; maxWidgets: number }>;
+    topups: Record<"s" | "m" | "l", { credits: number; price: number }>;
+    costs: { chat: number; widget: number };
+  };
+}
+
+export interface ChatMsg {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+}
+
+export interface Draft {
+  prompt?: string;
+  editId?: string;
+  spec?: WidgetSpec;
+}
+
+export const uid = () => Math.random().toString(36).slice(2) + Date.now().toString(36);

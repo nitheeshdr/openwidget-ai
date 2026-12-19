@@ -58,7 +58,7 @@ await png(canvas({ bg: "#FFFFFF", scale: 3.4, fills: C }), 512, path.join(brand,
 await png(canvas({ scale: 2.6, fills: C }), 1024, path.join(assets, "android-icon-foreground.png"));
 await png(canvas({ bg: "#FFFFFF", scale: 1, fills: { tl: "#FFF", tr: "#FFF", bl: "#FFF", br: "#FFF" } }), 1024, path.join(assets, "android-icon-background.png"));
 await png(canvas({ scale: 2.6, fills: mono }), 1024, path.join(assets, "android-icon-monochrome.png"));
-await png(canvas({ scale: 3.6, fills: { tl: "#FFF", tr: "#FFF", bl: "#FFF", br: "#FFF" } }), 1024, path.join(assets, "splash-icon.png")); // white mark on the blue splash
+await png(canvas({ scale: 3.6, fills: { tl: "#0957D0", tr: "#0957D0", bl: "#0957D0", br: "#0957D0" } }), 1024, path.join(assets, "splash-icon.png")); // blue mark on the white splash
 await png(canvas({ scale: 4.9, fills: C }), 48, path.join(assets, "favicon.png"));
 // Backend favicon (Next.js app icon)
 await png(canvas({ scale: 4.9, fills: C }), 64, path.join(root, "backend", "src", "app", "icon.png"));
