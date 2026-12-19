@@ -18,6 +18,26 @@ An open-source Android app where you **describe a widget and the AI builds it**,
 
 ---
 
+<div align="center">
+
+<img src="brand/playstore/out/feature-graphic.png" alt="OpenWidget AI: build your own widget" width="760" />
+
+</div>
+
+## Screenshots
+
+<p align="center">
+  <img src="brand/playstore/out/screenshot-1-build.png" alt="Create a widget with AI" width="18%" />
+  <img src="brand/playstore/out/screenshot-2-widgets.png" alt="My widgets" width="18%" />
+  <img src="brand/playstore/out/screenshot-3-templates.png" alt="Free templates" width="18%" />
+  <img src="brand/playstore/out/screenshot-4-chat.png" alt="Chat assistant" width="18%" />
+  <img src="brand/playstore/out/screenshot-5-plans.png" alt="Settings and plans" width="18%" />
+</p>
+
+<p align="center"><sub>Create with AI · My widgets · Free templates · Chat · Settings</sub></p>
+
+---
+
 ## Features
 
 - **Describe → widget.** Type "a countdown to my exam with a checklist" and get a working widget. Free templates need no AI call.
