@@ -66,10 +66,10 @@ h1{{position:absolute;left:64px;top:170px;width:520px;font-size:58px;line-height
 h1 b{{color:{BLUE}}}
 p{{position:absolute;left:66px;top:352px;width:470px;font-size:23px;line-height:1.35;color:#4a5878}}
 .pill{{position:absolute;left:66px;top:424px;font-size:19px;font-weight:600;color:{BLUE};background:#fff;border-radius:99px;padding:8px 20px}}
-.p1{{position:absolute;width:250px;left:596px;top:62px;transform:rotate(-5deg)}}
-.p2{{position:absolute;width:250px;left:790px;top:112px;transform:rotate(4deg)}}
-</style><img class="logo" src="{logo}"><h1>Describe it.<br><b>Get a widget.</b></h1>
-<p>Build home-screen widgets with AI, or start from free templates. No account needed.</p>
+.p1{{position:absolute;width:218px;left:596px;top:78px}}
+.p2{{position:absolute;width:218px;left:792px;top:132px}}
+</style><img class="logo" src="{logo}"><h1>Build your<br><b>own widget.</b></h1>
+<p>Describe it and AI builds it, or start from free templates. No account needed.</p>
 <span class="pill">Free to start</span>
 {phone(shot("build"), "phone p1")}{phone(shot("widgets"), "phone p2")}''', 1024, 500)
 print("done:", sorted(p.name for p in out.glob("*.png")))
