@@ -1,0 +1,18 @@
+.ab { padding: 56px 0 72px; }
+.ab .l-wrap { max-width: 860px; }
+.crumbs { font-size: 13px; color: var(--ink-4); margin: 0 0 18px; } .crumbs a { text-decoration: underline; text-underline-offset: 3px; }
+.ab h1 { font-size: clamp(34px, 5vw, 52px); letter-spacing: -0.03em; line-height: 1.05; margin-bottom: 14px; }
+.ab .lede { font-size: 19px; line-height: 1.5; color: var(--ink-3); max-width: 680px; margin: 0 0 12px; }
+.ab section { padding-top: 44px; margin-top: 44px; border-top: 1px solid var(--line); }
+.ab h2 { font-size: 26px; letter-spacing: -0.02em; margin-bottom: 14px; }
+.ab p { line-height: 1.65; color: var(--ink-2); margin: 0 0 14px; max-width: 720px; }
+.ab a:not(.btn) { text-decoration: underline; text-underline-offset: 3px; }
+.feat { columns: 2; gap: 28px; padding-left: 20px; margin: 0 0 18px; color: var(--ink-2); line-height: 1.7; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+.dev { display: grid; grid-template-columns: 212px 1fr; gap: 28px; align-items: start; }
+.dev img { width: 212px; height: 256px; object-fit: cover; border-radius: var(--r3); border: 1px solid var(--line); }
+.dev .role { font-weight: 600; color: var(--ink); }
+.dev .meta { font-size: 14px; color: var(--ink-3); }
+.tags { display: flex; flex-wrap: wrap; gap: 8px; } .tags span { padding: 4px 10px; border-radius: 6px; background: var(--hover); font-size: 13px; font-weight: 500; }
+.links { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; }
+@media (max-width: 700px) { .feat { columns: 1; } .dev { grid-template-columns: 1fr; } .dev img { width: 160px; height: 193px; } }

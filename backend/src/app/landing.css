@@ -95,3 +95,12 @@ footer a { text-decoration: none; margin-left: 18px; } footer a:hover { color: v
   .shots { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 20px; padding-bottom: 12px; margin: 0 -24px; padding-inline: 24px; }
   .shot { flex: 0 0 220px; scroll-snap-align: center; }
 }
+
+/* about band and developer card */
+.byline { display: grid; grid-template-columns: 1.4fr 1fr; gap: 32px; align-items: center; }
+.byline h2 { margin: 14px 0 10px; } .byline .sub { margin-bottom: 22px; }
+.byline .sub a { text-decoration: underline; text-underline-offset: 3px; }
+.devcard { display: flex; align-items: center; gap: 16px; padding: 16px; background: var(--raised); border: 1px solid var(--line); border-radius: var(--r3); text-decoration: none; }
+.devcard img { width: 88px; height: 106px; object-fit: cover; border-radius: var(--r2); }
+.devcard span { display: grid; gap: 4px; } .devcard b { font-size: 17px; letter-spacing: -0.01em; } .devcard small { color: var(--ink-3); font-size: 13px; line-height: 1.4; }
+@media (max-width: 860px) { .byline { grid-template-columns: 1fr; } }

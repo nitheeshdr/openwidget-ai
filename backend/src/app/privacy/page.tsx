@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Logo } from "../admin/Logo";
+import { pageMetadata } from "@/lib/seo";
 import "../landing.css";
 import "./privacy.css";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy · OpenWidget AI",
-  description: "What OpenWidget AI collects, why, who it is shared with and how to delete it.",
-};
+export const metadata: Metadata = pageMetadata({
+  title: "Privacy Policy | OpenWidget AI",
+  description: "What OpenWidget AI collects, why, who it is shared with and how to delete it. No account, optional anonymous analytics, and a delete-all-data button.",
+  path: "/privacy",
+});
 
 const UPDATED = "19 December 2026";
 

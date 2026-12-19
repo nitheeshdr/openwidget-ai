@@ -1,11 +1,21 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Logo } from "./admin/Logo";
 import { Icon } from "./ui";
 import { PhoneShot } from "./PhoneShot";
 import { latestRelease } from "@/lib/release";
+import { JsonLd, appNodes, entityNodes, faqNode, pageMetadata, pageNodes } from "@/lib/seo";
+import { app, company, developer, faqs, repoUrl } from "@/lib/site";
 import "./landing.css";
 
 export const revalidate = 300;
+
+export const metadata: Metadata = pageMetadata({
+  title: `${app.name}: Widget Maker for Android | Build Custom Home Screen Widgets`,
+  description: app.description,
+  path: "/",
+  keywords: app.keywords,
+});
 
 const SHOTS = [
   { id: "build", title: "Describe it", text: "Type what you want. The AI builds a live widget you can tweak with a follow-up.", alt: "Build screen with a water tracker widget preview" },
@@ -27,6 +37,14 @@ export default async function Home() {
   const rel = await latestRelease();
   return (
     <>
+      <JsonLd
+        nodes={[
+          ...entityNodes(),
+          ...appNodes(rel?.version),
+          ...pageNodes({ name: `${app.name}: Widget Maker for Android`, description: app.description, path: "/", crumbs: [["Home", "/"]] }),
+          faqNode(),
+        ]}
+      />
       <nav className="l-nav">
         <div className="l-wrap">
           <Brand />
@@ -35,6 +53,7 @@ export default async function Home() {
             <a href="#features">Features</a>
             <a href="#how">How it works</a>
             <a href="#faq">FAQ</a>
+            <Link href="/about">About</Link>
           </div>
           <a className="btn fill sm" href={rel?.apk ? "/download" : "#get"}>Get the app</a>
         </div>
@@ -116,10 +135,33 @@ export default async function Home() {
         <div className="l-wrap" style={{ maxWidth: 780 }}>
           <h2>Questions</h2>
           <p className="sub">Short answers to the common ones.</p>
-          <details><summary>Do I need an account?</summary><p>No. The app creates a random anonymous ID on your device. Reinstalling starts fresh, so export your widgets from Settings first if you want to keep them.</p></details>
-          <details><summary>Is my API key safe?</summary><p>Your key is kept in your device’s secure storage and forwarded with each request to the AI provider. Our server does not store or log it.</p></details>
-          <details><summary>Can widgets go on my home screen?</summary><p>Your widgets live on the in-app Widgets screen today. Native Android home-screen widgets are on the roadmap.</p></details>
-          <details><summary>Which platforms are supported?</summary><p>Android only, built with stock Material 3 Expressive components.</p></details>
+          {faqs.map(([q, a]) => (
+            <details key={q}><summary>{q}</summary><p>{a}</p></details>
+          ))}
+        </div>
+      </section>
+
+      <section className="sec" id="about">
+        <div className="l-wrap">
+          <div className="byline">
+            <div>
+              <span className="eyebrow">About</span>
+              <h2>A product of {company.name}.</h2>
+              <p className="sub">
+                OpenWidget AI is made by <a href={company.url}>{company.name}</a>, a product and software company from India, and led by developer{" "}
+                <Link href="/about">{developer.name}</Link>. The code is open source under the MIT licence.
+              </p>
+              <div className="cta">
+                <Link className="btn tonal" href="/about">About the product and the team</Link>
+                <a className="btn tonal" href={repoUrl}>View source</a>
+              </div>
+            </div>
+            <Link href="/about" className="devcard">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/founder-portrait.jpg" width={88} height={106} alt={`${developer.name}, developer of ${app.name}`} />
+              <span><b>{developer.name}</b><small>Developer · Founder & CEO, {company.name}</small></span>
+            </Link>
+          </div>
         </div>
       </section>
 
@@ -136,9 +178,11 @@ export default async function Home() {
       <footer className="l-foot">
         <div className="l-wrap">
           <Brand />
-          <span>© {new Date().getFullYear()} OpenWidget AI · Build Your Own Widgets</span>
+          <span>© {new Date().getFullYear()} OpenWidget AI · A product of <a href={company.url} style={{ marginLeft: 0 }}>{company.name}</a></span>
           <span>
             <a href="#faq">FAQ</a>
+            <Link href="/about">About</Link>
+            <a href={repoUrl}>GitHub</a>
             <Link href="/privacy">Privacy</Link>
           </span>
         </div>
