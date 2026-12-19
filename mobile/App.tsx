@@ -10,18 +10,20 @@ import Home from "./src/screens/Home";
 import Onboarding from "./src/screens/Onboarding";
 import Settings from "./src/screens/Settings";
 import Studio from "./src/screens/Studio";
+import Templates from "./src/screens/Templates";
 import { FloatingNav, NAV_SPACE } from "./src/components/FloatingNav";
 import { AppProvider, useApp } from "./src/state";
 import { AppHost } from "./src/ui";
 
-// Index = screen order. The bar shows Widgets and Settings in the capsule, and Create (build + chat in one) as its own round button.
+// Index = screen order. The bar shows Widgets, Templates and Settings in the capsule, and Create (build + chat in one) as its own round button.
 const TABS = [
   { key: "widgets", label: "Widgets", icon: "widgets" as const, index: 0 },
   { key: "create", label: "Create", icon: "flare" as const, index: 1 },
   { key: "settings", label: "Settings", icon: "settings" as const, index: 2 },
+  { key: "templates", label: "Templates", icon: "templates" as const, index: 3 },
 ];
-const SCREENS = [Home, Studio, Settings];
-const BAR_TABS = [TABS[0], TABS[2]];
+const SCREENS = [Home, Studio, Settings, Templates];
+const BAR_TABS = [TABS[0], TABS[3], TABS[2]];
 
 /** Material 3 snackbar for toasts (with optional action). */
 function Toasts() {

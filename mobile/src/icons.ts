@@ -41,6 +41,7 @@ import check from "@expo/material-symbols/check.xml";
 import search from "@expo/material-symbols/search.xml";
 import contentCopy from "@expo/material-symbols/content_copy.xml";
 import gridView from "@expo/material-symbols/grid_view.xml";
+import viewList from "@expo/material-symbols/view_list.xml";
 
 export const ICONS = {
   add,
@@ -63,6 +64,7 @@ export const ICONS = {
   settings,
   share,
   widgets,
+  viewList,
   search,
   contentCopy,
   gridView,

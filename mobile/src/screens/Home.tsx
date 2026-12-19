@@ -1,12 +1,11 @@
 import {
   Box,
   Column,
-  ExtendedFloatingActionButton,
   FilterChip,
   Icon,
   LazyColumn,
+  FilledTonalButton,
   LazyRow,
-  LinearWavyProgressIndicator,
   ModalBottomSheet,
   Row,
   Spacer,
@@ -16,18 +15,15 @@ import {
   TopAppBar,
   useMaterialColors,
 } from "@expo/ui/jetpack-compose";
-import { Shapes, align, background, clickable, clip, fillMaxSize, fillMaxWidth, padding, paddingAll, size, weight, width } from "@expo/ui/jetpack-compose/modifiers";
-import React, { useEffect, useState } from "react";
-import { BackHandler, Share } from "react-native";
-import { track } from "../analytics";
+import { Shapes, background, clip, fillMaxSize, fillMaxWidth, padding, paddingAll, size, weight, width } from "@expo/ui/jetpack-compose/modifiers";
+import React, { useState } from "react";
+import { Share } from "react-native";
 import { WidgetCard } from "../components/WidgetCompose";
 import { addToHomeScreen } from "../homeWidget";
 import { ICONS } from "../icons";
 import { useApp } from "../state";
-import { TEMPLATES } from "../templates";
 import type { StoredWidget } from "../types";
 import { AppHost } from "../ui";
-import Templates from "./Templates";
 
 type Filter = "all" | "pinned" | "small" | "medium" | "large";
 const FILTERS: { v: Filter; label: string }[] = [
@@ -54,27 +50,12 @@ function toRows(ws: StoredWidget[]): StoredWidget[][] {
 
 function Content() {
   const colors = useMaterialColors();
-  const { widgets, addWidget, goTab, setDraft, removeWidget, restoreWidget, duplicateWidget, togglePin, patchWidgetState, me, showToast, tab } = useApp();
+  const { widgets, goTab, setDraft, removeWidget, restoreWidget, duplicateWidget, togglePin, patchWidgetState, me, showToast } = useApp();
   const [sel, setSel] = useState<StoredWidget | null>(null);
   const [filter, setFilter] = useState<Filter>("all");
-  const [gallery, setGallery] = useState(false);
-
-  // Android Back closes the gallery.
-  useEffect(() => {
-    if (!gallery || tab !== 0) return;
-    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
-      setGallery(false);
-      return true;
-    });
-    return () => sub.remove();
-  }, [gallery, tab]);
-
-  if (gallery) return <Templates onBack={() => setGallery(false)} />;
-
   const max = me?.maxWidgets ?? 6;
   const sorted = [...widgets].sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned) || b.createdAt - a.createdAt);
   const shown = sorted.filter((w) => (filter === "all" ? true : filter === "pinned" ? !!w.pinned : sizeOf(w) === filter));
-  const featured = TEMPLATES.filter((t) => t.featured);
 
   const act = (label: string, icon: (typeof ICONS)[keyof typeof ICONS], run: () => void, danger = false) => (
     <TextButton key={label} onClick={() => { setSel(null); run(); }} modifiers={[fillMaxWidth()]}>
@@ -102,10 +83,9 @@ function Content() {
             </TopAppBar.Title>
           </TopAppBar>
 
-          <LazyColumn modifiers={[fillMaxWidth(), weight(1)]} verticalArrangement={{ spacedBy: 12 }} contentPadding={{ start: 16, end: 16, top: 4, bottom: 190 }}>
+          <LazyColumn modifiers={[fillMaxWidth(), weight(1)]} verticalArrangement={{ spacedBy: 12 }} contentPadding={{ start: 16, end: 16, top: 4, bottom: 130 }}>
             {widgets.length > 0 ? (
               <>
-                <LinearWavyProgressIndicator progress={Math.min(1, widgets.length / max)} color={colors.primary} trackColor={colors.surfaceContainerHighest} modifiers={[fillMaxWidth()]} />
                 <LazyRow horizontalArrangement={{ spacedBy: 8 }} modifiers={[fillMaxWidth()]}>
                   {FILTERS.map((f) => (
                     <FilterChip key={f.v} selected={filter === f.v} onClick={() => setFilter(f.v)}>
@@ -125,6 +105,18 @@ function Content() {
                 </Box>
                 <Text color={colors.onSurface} style={{ typography: "headlineMedium", fontWeight: "800", textAlign: "center" }}>Make your first widget</Text>
                 <Text color={colors.onSurfaceVariant} style={{ typography: "bodyLarge", textAlign: "center" }}>Describe one with AI, or start from a free template.</Text>
+                <Row horizontalArrangement={{ spacedBy: 10 }}>
+                  <FilledTonalButton onClick={() => goTab(1)}>
+                    <Icon source={ICONS.flare} size={18} />
+                    <Spacer modifiers={[width(8)]} />
+                    <Text>Create with AI</Text>
+                  </FilledTonalButton>
+                  <FilledTonalButton onClick={() => goTab(3)}>
+                    <Icon source={ICONS.gridView} size={18} />
+                    <Spacer modifiers={[width(8)]} />
+                    <Text>Templates</Text>
+                  </FilledTonalButton>
+                </Row>
               </Column>
             ) : shown.length === 0 ? (
               <Text color={colors.onSurfaceVariant} modifiers={[paddingAll(12)]}>Nothing matches this filter.</Text>
@@ -139,38 +131,11 @@ function Content() {
               ))
             )}
 
-            <Row verticalAlignment="center" modifiers={[fillMaxWidth(), padding(0, 12, 0, 0)]}>
-              <Text color={colors.onSurface} style={{ typography: "titleLarge", fontWeight: "700" }} modifiers={[weight(1)]}>Free templates</Text>
-              <TextButton onClick={() => setGallery(true)}>
-                <Text>{`See all ${TEMPLATES.length}`}</Text>
-              </TextButton>
-            </Row>
-            <LazyRow horizontalArrangement={{ spacedBy: 12 }} modifiers={[fillMaxWidth()]}>
-              {featured.map((t) => (
-                <Column key={t.id} verticalArrangement={{ spacedBy: 6 }} modifiers={[size(176, 200)]}>
-                  <Box modifiers={[clickable(() => { track("template_used", { id: t.id }); if (addWidget(t.spec, t.name)) showToast(`${t.name} added`); })]}>
-                    <WidgetCard widget={{ id: `tpl-${t.id}`, spec: t.spec, prompt: "", createdAt: 0, state: { counters: {}, checks: {} } }} modifiers={[fillMaxWidth()]} />
-                  </Box>
-                  <Text color={colors.onSurface} style={{ typography: "labelLarge", fontWeight: "600" }} maxLines={1} overflow="ellipsis">{`${t.emoji} ${t.name}`}</Text>
-                </Column>
-              ))}
-            </LazyRow>
             {widgets.length > 0 ? (
               <Text color={colors.onSurfaceVariant} style={{ typography: "bodySmall" }}>Press and hold a widget for more actions.</Text>
             ) : null}
           </LazyColumn>
         </Column>
-
-        <Box modifiers={[align("bottomEnd"), padding(0, 0, 16, 104)]}>
-          <ExtendedFloatingActionButton onClick={() => goTab(1)}>
-            <ExtendedFloatingActionButton.Icon>
-              <Icon source={ICONS.flare} />
-            </ExtendedFloatingActionButton.Icon>
-            <ExtendedFloatingActionButton.Text>
-              <Text>New widget</Text>
-            </ExtendedFloatingActionButton.Text>
-          </ExtendedFloatingActionButton>
-        </Box>
 
         {sel ? (
           <ModalBottomSheet onDismissRequest={() => setSel(null)} skipPartiallyExpanded containerColor={colors.surfaceContainerLow}>
