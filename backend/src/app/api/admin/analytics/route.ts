@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth";
 import { collections } from "@/lib/db";
 import { handle } from "@/lib/http";
+import { getPricing } from "@/lib/pricing";
 
 const DAY = 864e5;
 const dayStr = (d: Date) => d.toISOString().slice(0, 10);
@@ -188,7 +189,7 @@ export const GET = handle(async (req) => {
       payers: { cur: payCur.payers.length, prev: payPrev.payers.length },
       byokShare: useCur.calls ? Math.round((useCur.byok / useCur.calls) * 1000) / 10 : 0,
       conversion: totalDevices ? Math.round(((payers[0]?.n ?? 0) / totalDevices) * 1000) / 10 : 0,
-      mrr: Math.round(proDevices * 4.99 * 100) / 100,
+      mrr: Math.round(proDevices * (await getPricing()).plans.pro.price * 100) / 100,
       arpu: Math.round((payCur.usd / Math.max(actCur, 1)) * 100) / 100,
       creditsOutstanding: credits[0] ?? { topup: 0, monthly: 0 },
       lowCredit,
