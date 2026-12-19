@@ -2,7 +2,7 @@ import { Box, SnackbarHost, Surface, type SnackbarHostRef } from "@expo/ui/jetpa
 import { align, fillMaxSize, fillMaxWidth } from "@expo/ui/jetpack-compose/modifiers";
 import { StatusBar } from "expo-status-bar";
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { StyleSheet, View, useColorScheme } from "react-native";
+import { Keyboard, StyleSheet, View, useColorScheme } from "react-native";
 import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
 import { track } from "./src/analytics";
 import { initCrashReporting } from "./src/firebase";
@@ -64,6 +64,16 @@ function Background() {
 
 function Shell() {
   const system = useColorScheme();
+  // The nav hides while typing, so its reserved space must go too, or the composer floats above the keyboard.
+  const [typing, setTyping] = useState(false);
+  useEffect(() => {
+    const a = Keyboard.addListener("keyboardDidShow", () => setTyping(true));
+    const b = Keyboard.addListener("keyboardDidHide", () => setTyping(false));
+    return () => {
+      a.remove();
+      b.remove();
+    };
+  }, []);
   const insets = useSafeAreaInsets();
   const { ready, onboarded, themeMode, tab, goTab } = useApp();
   const [splashDone, setSplashDone] = useState(false);
@@ -95,7 +105,7 @@ function Shell() {
     <View style={{ flex: 1, paddingTop: insets.top }}>
       <Background />
       <StatusBar style={dark ? "light" : "dark"} />
-      <View style={{ flex: 1, paddingBottom: tab === 1 ? NAV_SPACE + insets.bottom : 0 }}>
+      <View style={{ flex: 1, paddingBottom: tab === 1 && !typing ? NAV_SPACE + insets.bottom : 0 }}>
         {/* Keep every tab mounted so Create/Chat state survives tab switches. */}
         {SCREENS.map((Screen, i) => (
           <View key={TABS[i].key} style={{ flex: 1, display: tab === i ? "flex" : "none" }}>
