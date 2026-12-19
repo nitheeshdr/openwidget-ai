@@ -19,6 +19,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { ScrollView, View, type ScrollViewInstance } from "react-native";
 import { api } from "../api";
 import { track } from "../analytics";
+import { Markdown } from "../components/Markdown";
 import { ICONS } from "../icons";
 import { useApp } from "../state";
 import { uid, type ChatMsg, type Credits } from "../types";
@@ -38,9 +39,15 @@ function Bubble({ m, onMakeWidget }: { m: ChatMsg; onMakeWidget?: () => void }) 
         modifiers={[
           clip(Shapes.RoundedCorner({ topStart: 24, topEnd: 24, bottomStart: mine ? 24 : 6, bottomEnd: mine ? 6 : 24 })),
         ]}>
-        <Text color={mine ? colors.onPrimary : colors.onSurface} modifiers={[paddingAll(14)]}>
-          {m.content}
-        </Text>
+        {mine ? (
+          <Text color={colors.onPrimary} modifiers={[paddingAll(14)]}>
+            {m.content}
+          </Text>
+        ) : (
+          <Column modifiers={[paddingAll(14)]}>
+            <Markdown text={m.content} color={colors.onSurface} codeColor={colors.onSecondaryContainer} codeBg={colors.secondaryContainer} />
+          </Column>
+        )}
       </Surface>
       {!mine && onMakeWidget ? (
         <AssistChip onClick={onMakeWidget}>
