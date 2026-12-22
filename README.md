@@ -132,6 +132,7 @@ The app's update check and the website's **Download** button both read the lates
 
 - **Pro** is a Razorpay Subscription (monthly, auto-renewing). A plan is created on first use for the current price and reused afterwards.
 - **Top-ups** are one-time Razorpay Orders; credits never expire.
+- **International payments.** The Billing page has a country picker. The server converts the INR prices set in the admin panel into the country's currency (USD, EUR, GBP, AUD, CAD, SGD, AED; rates and countries live in `backend/src/lib/countries.ts`) and creates the subscription or order in that currency. Enable International Payments and the extra currencies in the Razorpay dashboard first.
 - The app pays with the Razorpay Android SDK (`react-native-razorpay`), then the server verifies the payment signature at `/api/billing/verify` and applies it once. The webhook is a backup if the app closes mid-payment.
 - The SDK is a native module, so it needs a development build or release build, not Expo Go. In Expo Go, or in a build made before the SDK was added, the app falls back to Razorpay's hosted page in the browser.
 - Cancelling keeps Pro until the paid period ends.

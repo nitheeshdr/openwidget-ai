@@ -5,7 +5,10 @@ import {
   Column,
   FilledTonalButton,
   Icon,
+  LazyColumn,
   LinearWavyProgressIndicator,
+  ListItem,
+  ModalBottomSheet,
   OutlinedCard,
   OutlinedTextField,
   Row,
@@ -17,16 +20,17 @@ import {
 } from "@expo/ui/jetpack-compose";
 import { clickable, fillMaxWidth, height, paddingAll, weight, width } from "@expo/ui/jetpack-compose/modifiers";
 import * as WebBrowser from "expo-web-browser";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { api } from "../../api";
 import { track } from "../../analytics";
 import { ICONS } from "../../icons";
 import { BRAND } from "../../theme";
 import { hasRazorpaySdk, payWithSdk, type NativeCheckout } from "../../razorpay";
 import { useApp } from "../../state";
+import type { Country, Quote } from "../../types";
 import { Page, SectionTitle } from "./kit";
 
-const SYMBOL: Record<string, string> = { INR: "₹", USD: "$", EUR: "€", GBP: "£" };
+const SYMBOL: Record<string, string> = { INR: "₹", USD: "$", EUR: "€", GBP: "£", AUD: "A$", CAD: "C$", SGD: "S$", AED: "AED " };
 
 type Checkout = { kind: "subscription" } | { kind: "topup"; pack: "s" | "m" | "l" };
 
@@ -36,7 +40,26 @@ export default function Billing({ onBack }: { onBack: () => void }) {
   const keyInput = useNativeState("");
   const [busy, setBusy] = useState<string | null>(null);
   const pricing = me?.pricing;
-  const money = (n?: number) => (n === undefined ? "–" : `${SYMBOL[pricing?.currency ?? "INR"] ?? ""}${n}`);
+  const [country, setCountry] = useState<string>(me?.country ?? me?.quote?.country ?? "IN");
+  const [quote, setQuote] = useState<Quote | undefined>(me?.quote);
+  const [pickCountry, setPickCountry] = useState(false);
+  const countries: Country[] = me?.countries ?? [];
+  const currency = quote?.currency ?? pricing?.currency ?? "INR";
+  const money = (n?: number) => (n === undefined ? "–" : `${SYMBOL[currency] ?? currency + " "}${n}`);
+  const proPrice = quote?.pro ?? pricing?.plans.pro.price;
+  const topupPrice = (p: "s" | "m" | "l") => quote?.topups[p] ?? pricing?.topups[p].price;
+
+  // Prices follow the chosen country: the server converts to that country's currency.
+  useEffect(() => {
+    if (!me) return;
+    let live = true;
+    api<Quote>(`/api/billing/quote?country=${country}`)
+      .then((q) => live && setQuote(q))
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [country, me?.deviceId]);
   const [confirmCancel, setConfirmCancel] = useState(false);
   const feat = pricing?.features ?? { subscription: true, topup: true, byok: true };
   const quota = pricing && me ? pricing.plans[me.plan].monthlyCredits : 1;
@@ -46,7 +69,7 @@ export default function Billing({ onBack }: { onBack: () => void }) {
     track("checkout_start", { kind: body.kind });
     try {
       const native = hasRazorpaySdk();
-      const r = await api<{ url?: string; fake?: boolean; checkout?: NativeCheckout }>("/api/billing/checkout", { body: { ...body, native } });
+      const r = await api<{ url?: string; fake?: boolean; checkout?: NativeCheckout }>("/api/billing/checkout", { body: { ...body, native, country } });
       if (r.checkout) {
         const out = await payWithSdk(r.checkout, BRAND);
         if (out === "paid") showToast(body.kind === "subscription" ? "You're on Pro" : "Credits added");
@@ -92,7 +115,7 @@ export default function Billing({ onBack }: { onBack: () => void }) {
         colors={{ containerColor: current ? colors.primaryContainer : colors.surfaceContainerHigh, contentColor: current ? colors.onPrimaryContainer : colors.onSurface }}>
         <Column verticalArrangement={{ spacedBy: 6 }} modifiers={[fillMaxWidth(), paddingAll(16)]}>
           <Text style={{ typography: "titleMedium", fontWeight: "800" }}>{p?.name ?? id}</Text>
-          <Text style={{ typography: "headlineSmall", fontWeight: "800" }}>{p ? (p.price === 0 ? "Free" : `${money(p.price)}/mo`) : "–"}</Text>
+          <Text style={{ typography: "headlineSmall", fontWeight: "800" }}>{p ? (p.price === 0 ? "Free" : `${money(id === "pro" ? proPrice : p.price)}/mo`) : "–"}</Text>
           <Text style={{ typography: "bodySmall" }}>{p ? `${p.monthlyCredits} credits` : ""}</Text>
           <Text style={{ typography: "bodySmall" }}>{p ? `${p.maxWidgets} widgets` : ""}</Text>
           {current ? (
@@ -133,6 +156,17 @@ export default function Billing({ onBack }: { onBack: () => void }) {
         </Column>
       </Card>
 
+      {feat.subscription || feat.topup ? (
+        <>
+      <SectionTitle>Billing country</SectionTitle>
+      <OutlinedCard modifiers={[fillMaxWidth(), clickable(() => setPickCountry(true))]}>
+        <Column verticalArrangement={{ spacedBy: 4 }} modifiers={[fillMaxWidth(), paddingAll(16)]}>
+          <Text style={{ typography: "titleMedium", fontWeight: "700" }}>{countries.find((c) => c.code === country)?.name ?? "India"}</Text>
+          <Text color={colors.onSurfaceVariant} style={{ typography: "bodySmall" }}>{`Prices in ${currency}. Tap to change country. Cards from anywhere are accepted.`}</Text>
+        </Column>
+      </OutlinedCard>
+        </>
+      ) : null}
       {feat.subscription ? (
         <>
       <SectionTitle>Choose a plan</SectionTitle>
@@ -159,7 +193,7 @@ export default function Billing({ onBack }: { onBack: () => void }) {
         <Button onClick={() => void buy("sub", { kind: "subscription" })} enabled={!!me && busy !== "sub"} modifiers={[fillMaxWidth(), height(48)]}>
           <Icon source={ICONS.workspacePremium} size={18} />
           <Spacer modifiers={[width(8)]} />
-          <Text>{busy === "sub" ? "Opening…" : `Go Pro · ${money(pricing?.plans.pro.price)}/month`}</Text>
+          <Text>{busy === "sub" ? "Opening…" : `Go Pro · ${money(proPrice)}/month`}</Text>
         </Button>
       )}
         </>
@@ -175,7 +209,7 @@ export default function Billing({ onBack }: { onBack: () => void }) {
               <Text color={colors.onSecondaryContainer} style={{ typography: "labelMedium" }}>
                 {busy === `t${p}` ? "Opening…" : "credits"}
               </Text>
-              <Text color={colors.onSecondaryContainer} style={{ typography: "titleMedium", fontWeight: "700" }}>{money(pricing?.topups[p].price)}</Text>
+              <Text color={colors.onSecondaryContainer} style={{ typography: "titleMedium", fontWeight: "700" }}>{money(topupPrice(p))}</Text>
             </Column>
           </Card>
         ))}
@@ -210,6 +244,28 @@ export default function Billing({ onBack }: { onBack: () => void }) {
         </Column>
       </OutlinedCard>
         </>
+      ) : null}
+      {pickCountry ? (
+        <ModalBottomSheet onDismissRequest={() => setPickCountry(false)} skipPartiallyExpanded containerColor={colors.surfaceContainerLow}>
+          <Column modifiers={[fillMaxWidth(), paddingAll(8)]}>
+            <Text color={colors.onSurface} style={{ typography: "titleLarge", fontWeight: "800" }} modifiers={[paddingAll(8)]}>Select your country</Text>
+            <LazyColumn modifiers={[fillMaxWidth(), height(420)]}>
+              {countries.map((c) => (
+                <ListItem
+                  key={c.code}
+                  modifiers={[clickable(() => { setCountry(c.code); setPickCountry(false); })]}
+                  colors={{ containerColor: c.code === country ? colors.secondaryContainer : "#00000000" }}>
+                  <ListItem.HeadlineContent>
+                    <Text>{c.name}</Text>
+                  </ListItem.HeadlineContent>
+                  <ListItem.TrailingContent>
+                    <Text color={colors.onSurfaceVariant}>{c.currency}</Text>
+                  </ListItem.TrailingContent>
+                </ListItem>
+              ))}
+            </LazyColumn>
+          </Column>
+        </ModalBottomSheet>
       ) : null}
       {confirmCancel ? (
         <AlertDialog onDismissRequest={() => setConfirmCancel(false)}>

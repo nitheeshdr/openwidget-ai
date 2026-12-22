@@ -7,6 +7,7 @@ export interface DeviceDoc {
   createdAt: Date;
   lastSeenAt: Date;
   platform?: string;
+  country?: string; // billing country, picked on the billing page
   appVersion?: string;
   plan: PlanId;
   subscription?: {

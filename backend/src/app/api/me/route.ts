@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { authDevice } from "@/lib/auth";
 import { publicCredits } from "@/lib/credits";
+import { COUNTRIES, quoteFor } from "@/lib/countries";
 import { collections } from "@/lib/db";
 import { handle } from "@/lib/http";
 import { getPricing } from "@/lib/pricing";
@@ -20,6 +21,9 @@ export const GET = handle(async (req) => {
     serverAi: !!process.env.NVIDIA_API_KEY,
     billingLive: razorpayConfigured(),
     pricing,
+    country: d.country ?? null,
+    quote: quoteFor(pricing, d.country),
+    countries: COUNTRIES,
   });
 });
 

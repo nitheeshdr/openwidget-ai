@@ -39,5 +39,5 @@ export interface Features {
 }
 export const FEATURES: Features = { subscription: true, topup: true, byok: true };
 
-const SYMBOL: Record<string, string> = { INR: "₹", USD: "$", EUR: "€", GBP: "£" };
+const SYMBOL: Record<string, string> = { INR: "₹", USD: "$", EUR: "€", GBP: "£", AUD: "A$", CAD: "C$", SGD: "S$", AED: "AED " };
 export const money = (amount: number, currency = CURRENCY) => `${SYMBOL[currency] ?? currency + " "}${Number.isInteger(amount) ? amount : amount.toFixed(2)}`;

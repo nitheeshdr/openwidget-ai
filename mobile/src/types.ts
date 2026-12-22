@@ -34,6 +34,20 @@ export interface Credits {
   resetsAt: string;
 }
 
+export interface Country {
+  code: string;
+  name: string;
+  currency: string;
+}
+
+/** Prices in the currency of the billing country. */
+export interface Quote {
+  country: string;
+  currency: string;
+  pro: number;
+  topups: Record<"s" | "m" | "l", number>;
+}
+
 export interface Me {
   deviceId: string;
   plan: "free" | "pro";
@@ -42,6 +56,9 @@ export interface Me {
   maxWidgets: number;
   serverAi: boolean;
   billingLive: boolean;
+  country?: string | null;
+  quote?: Quote;
+  countries?: Country[];
   pricing: {
     currency: string;
     plans: Record<"free" | "pro", { name: string; monthlyCredits: number; price: number; maxWidgets: number }>;

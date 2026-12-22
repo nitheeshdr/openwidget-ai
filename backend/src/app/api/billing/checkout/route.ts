@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { authDevice } from "@/lib/auth";
 import { addTopup, setPro } from "@/lib/credits";
+import { quoteFor } from "@/lib/countries";
 import { collections } from "@/lib/db";
 import { APP_NAME } from "@/lib/brand";
 import { HttpError, handle, parseBody, rateLimit } from "@/lib/http";
@@ -10,8 +11,8 @@ import { getPricing } from "@/lib/pricing";
 import { appUrl, razorpayConfigured, razorpayKeyId, rzp } from "@/lib/razorpay";
 
 const schema = z.discriminatedUnion("kind", [
-  z.object({ kind: z.literal("subscription"), native: z.boolean().optional() }),
-  z.object({ kind: z.literal("topup"), pack: z.enum(["s", "m", "l"]), native: z.boolean().optional() }),
+  z.object({ kind: z.literal("subscription"), native: z.boolean().optional(), country: z.string().max(10).optional() }),
+  z.object({ kind: z.literal("topup"), pack: z.enum(["s", "m", "l"]), native: z.boolean().optional(), country: z.string().max(10).optional() }),
 ]);
 
 /** Razorpay plans are immutable, so one is created (and remembered) per price. */
@@ -41,6 +42,8 @@ export const POST = handle(async (req) => {
     throw new HttpError(403, body.kind === "subscription" ? "Subscriptions are turned off right now" : "Top-ups are turned off right now", "feature_off");
   }
   const { devices, payments } = await collections();
+  const quote = quoteFor(pricing, body.country ?? d.country);
+  if (quote.country !== d.country) await devices.updateOne({ _id: d._id }, { $set: { country: quote.country } });
 
   // Dev shortcut so the whole flow is testable without Razorpay keys.
   if (!razorpayConfigured()) {
@@ -60,12 +63,13 @@ export const POST = handle(async (req) => {
 
   if (body.kind === "subscription") {
     const pro = pricing.plans.pro;
-    const planId = await planIdFor(Math.round(pro.price * 100), pricing.currency, pro.monthlyCredits);
+    const proMinor = Math.round(quote.pro * 100);
+    const planId = await planIdFor(proMinor, quote.currency, pro.monthlyCredits);
     const sub = await rzp<{ id: string; short_url: string }>("/subscriptions", "POST", {
       plan_id: planId,
       total_count: 120,
       customer_notify: 1,
-      notes: { deviceId: d._id, kind: "subscription" },
+      notes: { deviceId: d._id, kind: "subscription", country: quote.country },
     });
     await devices.updateOne({ _id: d._id }, { $set: { "subscription.razorpaySubscriptionId": sub.id, "subscription.status": d.subscription?.status ?? "created" } });
     if (body.native) {
@@ -75,25 +79,26 @@ export const POST = handle(async (req) => {
   }
 
   const pack = pricing.topups[body.pack];
+  const packMinor = Math.round(quote.topups[body.pack] * 100);
   if (body.native) {
     const order = await rzp<{ id: string }>("/orders", "POST", {
-      amount: Math.round(pack.price * 100),
-      currency: pricing.currency,
+      amount: packMinor,
+      currency: quote.currency,
       receipt: `t_${Date.now().toString(36)}`,
-      notes: { deviceId: d._id, kind: "topup", pack: body.pack },
+      notes: { deviceId: d._id, kind: "topup", pack: body.pack, country: quote.country },
     });
     return NextResponse.json({
-      checkout: { keyId: razorpayKeyId(), orderId: order.id, amount: Math.round(pack.price * 100), currency: pricing.currency, name: APP_NAME, description: `${pack.credits} AI credits` },
+      checkout: { keyId: razorpayKeyId(), orderId: order.id, amount: packMinor, currency: quote.currency, name: APP_NAME, description: `${pack.credits} AI credits` },
     });
   }
 
   const link = await rzp<{ short_url: string }>("/payment_links", "POST", {
-    amount: Math.round(pack.price * 100),
-    currency: pricing.currency,
-    description: `${pack.credits} AI credits (${money(pack.price, pricing.currency)})`,
+    amount: packMinor,
+    currency: quote.currency,
+    description: `${pack.credits} AI credits (${money(quote.topups[body.pack], quote.currency)})`,
     callback_url: callback,
     callback_method: "get",
-    notes: { deviceId: d._id, kind: "topup", pack: body.pack },
+    notes: { deviceId: d._id, kind: "topup", pack: body.pack, country: quote.country },
   });
   return NextResponse.json({ url: link.short_url });
 });
