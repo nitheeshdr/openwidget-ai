@@ -4,6 +4,7 @@ import { StatusBar } from "expo-status-bar";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Keyboard, StyleSheet, View, useColorScheme } from "react-native";
 import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
+import { AdsProvider } from "./src/ads/AdsProvider";
 import { track } from "./src/analytics";
 import { initCrashReporting } from "./src/firebase";
 import { Splash } from "./src/components/Splash";
@@ -75,7 +76,7 @@ function Shell() {
     };
   }, []);
   const insets = useSafeAreaInsets();
-  const { ready, onboarded, themeMode, tab, goTab } = useApp();
+  const { ready, onboarded, themeMode, tab, goTab, me } = useApp();
   const [splashDone, setSplashDone] = useState(false);
   const endSplash = useCallback(() => setSplashDone(true), []);
   const dark = themeMode === "system" ? system === "dark" : themeMode === "dark";
@@ -101,7 +102,9 @@ function Shell() {
     );
   }
 
+  // Ads are for the Free plan only. While the plan is unknown (offline, still loading) show none, so Pro users never see one.
   return (
+    <AdsProvider enabled={splashDone && me?.plan === "free"}>
     <View style={{ flex: 1, paddingTop: insets.top }}>
       <Background />
       <StatusBar style={dark ? "light" : "dark"} />
@@ -118,6 +121,7 @@ function Shell() {
       <Toasts />
       {!splashDone ? <Splash ready onDone={endSplash} /> : null}
     </View>
+    </AdsProvider>
   );
 }
 

@@ -22,6 +22,7 @@ import {
 } from "@expo/ui/jetpack-compose";
 import { Shapes, background, clickable, clip, fillMaxSize, fillMaxWidth, padding, paddingAll, size, weight, width } from "@expo/ui/jetpack-compose/modifiers";
 import React, { useMemo, useState } from "react";
+import { NativeSlot, useNativeSlot } from "../ads/NativeSlot";
 import { track } from "../analytics";
 import { WidgetCard } from "../components/WidgetCompose";
 import { ICONS } from "../icons";
@@ -30,11 +31,15 @@ import { CATEGORIES, TEMPLATES, type Template, type TemplateCategory } from "../
 import type { StoredWidget } from "../types";
 import { AppHost } from "../ui";
 
+/** Smaller categories get no ad: it would outweigh the templates. */
+const MIN_CATEGORY = 3;
+
 const asWidget = (t: Template): StoredWidget => ({ id: `tpl-${t.id}`, spec: t.spec, prompt: "", createdAt: 0, state: { counters: {}, checks: {} } });
 
 function Content() {
   const colors = useMaterialColors();
-  const { addWidget, showToast } = useApp();
+  const { addWidget, showToast, tab } = useApp();
+  const ads = [useNativeSlot(tab === 3), useNativeSlot(tab === 3)];
   const query = useNativeState("");
   const [q, setQ] = useState("");
   const [cat, setCat] = useState<TemplateCategory | "All">("All");
@@ -155,7 +160,7 @@ function Content() {
           {list.length === 0 ? (
             <Text color={colors.onSurfaceVariant} modifiers={[paddingAll(12)]}>No templates match your search.</Text>
           ) : (
-            sections.flatMap((s) => {
+            sections.flatMap((s, i) => {
               const out: React.ReactNode[] = [React.cloneElement(header(s.category, s.items.length), { key: `h-${s.category}` })];
               if (grid) {
                 for (let i = 0; i < s.items.length; i += 2) {
@@ -168,6 +173,10 @@ function Content() {
                   );
                 }
               } else s.items.forEach((t) => out.push(listRow(t)));
+              // Full catalogue: ads after the first and third sections. One category: an ad at the end, if there are enough templates
+              // above it. It reuses the ad that is already loaded, so changing category never requests another. Search results have none.
+              const slot = q.trim() ? undefined : cat === "All" ? (i % 2 === 0 && i < sections.length - 1 ? ads[i / 2] : undefined) : s.items.length >= MIN_CATEGORY ? ads[0] : undefined;
+              if (slot) out.push(<NativeSlot key={`ad-${i}`} state={slot} />);
               return out;
             })
           )}

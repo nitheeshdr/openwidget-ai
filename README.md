@@ -140,6 +140,14 @@ The app's update check and the website's **Download** button both read the lates
 
 **Webhook setup.** In the Razorpay dashboard, go to Settings → Webhooks and add `<APP_URL>/api/billing/webhook` with the same secret as `RAZORPAY_WEBHOOK_SECRET`. Enable `order.paid`, `payment_link.paid`, `subscription.activated`, `subscription.charged`, `subscription.cancelled`, `subscription.completed` and `subscription.halted`. Signatures are verified with HMAC-SHA256.
 
+## Ads (AdMob)
+
+Free users see banner and native ads in My widgets and Templates. Pro users never do.
+
+- All IDs live in `mobile/ads.config.json`. Development builds always use Google's test IDs. Release builds use the `production` IDs, and show no ads while any of them is empty.
+- The ads SDK is a native module. Expo Go shows labelled placeholders instead. For the test ads, connect a phone and run `npx expo prebuild --platform android`, then `npx expo run:android --device`, in `mobile/`.
+- To get test ads in a release build on your own phone, add the device hash that the ads SDK prints in logcat to `testDeviceIds`. Never tap your own live ads.
+
 ## Updates from GitHub
 
 The app checks the latest GitHub Release on launch (can be turned off in Settings → Updates). To ship an update, bump `version` in `mobile/app.json`, build the APK, and publish a release tagged `vX.Y.Z` with the `.apk` attached. Users get a notification and the Download button opens the APK.

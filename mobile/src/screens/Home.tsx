@@ -18,8 +18,10 @@ import {
   useMaterialColors,
 } from "@expo/ui/jetpack-compose";
 import { Shapes, background, clip, fillMaxSize, fillMaxWidth, padding, paddingAll, size, weight, width } from "@expo/ui/jetpack-compose/modifiers";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Share } from "react-native";
+import { BannerSlot } from "../ads/BannerSlot";
+import { NativeSlot, useNativeSlot } from "../ads/NativeSlot";
 import { WidgetCard } from "../components/WidgetCompose";
 import { addToHomeScreen } from "../homeWidget";
 import { ICONS } from "../icons";
@@ -35,6 +37,8 @@ const FILTERS: { v: Filter; label: string }[] = [
   { v: "medium", label: "Medium" },
   { v: "large", label: "Large" },
 ];
+/** Rows of widgets needed before an ad goes in the middle. */
+const LONG_LIST = 4;
 const sizeOf = (w: StoredWidget) => w.spec.size ?? "medium";
 
 /** Pairs consecutive small widgets into one row; everything else gets its own row. */
@@ -57,13 +61,23 @@ function toRows(ws: StoredWidget[], grid = false): StoredWidget[][] {
 
 function Content() {
   const colors = useMaterialColors();
-  const { widgets, goTab, setDraft, removeWidget, restoreWidget, duplicateWidget, togglePin, patchWidgetState, me, showToast } = useApp();
+  const { widgets, goTab, setDraft, removeWidget, restoreWidget, duplicateWidget, togglePin, patchWidgetState, me, showToast, tab } = useApp();
   const [sel, setSel] = useState<StoredWidget | null>(null);
   const [filter, setFilter] = useState<Filter>("all");
   const [grid, setGrid] = useState(false);
   const max = me?.maxWidgets ?? 6;
+  // Every tab stays mounted, so wait until this one has been opened before asking for an ad, then keep it.
+  const [seen, setSeen] = useState(tab === 0);
+  useEffect(() => {
+    if (tab === 0) setSeen(true);
+  }, [tab]);
   const sorted = [...widgets].sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned) || b.createdAt - a.createdAt);
   const shown = sorted.filter((w) => (filter === "all" ? true : filter === "pinned" ? !!w.pinned : sizeOf(w) === filter));
+
+  const rows = toRows(shown, grid);
+  // A long, unfiltered list also gets one native ad in the middle; there is always more content than ads.
+  const long = filter === "all" && rows.length >= LONG_LIST;
+  const nativeAd = useNativeSlot(tab === 0 && long);
 
   const act = (label: string, icon: (typeof ICONS)[keyof typeof ICONS], run: () => void, danger = false) => (
     <TextButton key={label} onClick={() => { setSel(null); run(); }} modifiers={[fillMaxWidth()]}>
@@ -151,19 +165,21 @@ function Content() {
             ) : shown.length === 0 ? (
               <Text color={colors.onSurfaceVariant} modifiers={[paddingAll(12)]}>Nothing matches this filter.</Text>
             ) : (
-              toRows(shown, grid).map((row) => (
+              rows.flatMap((row, i) => [
                 <Row key={row[0].id} horizontalArrangement={{ spacedBy: 12 }} modifiers={[fillMaxWidth()]}>
                   {row.map((w) => (
                     <WidgetCard key={w.id} widget={w} modifiers={[weight(1)]} onChange={(fn) => patchWidgetState(w.id, fn)} onLongClick={() => setSel(w)} />
                   ))}
                   {row.length === 1 && (grid || sizeOf(row[0]) === "small") ? <Spacer modifiers={[weight(1)]} /> : null}
-                </Row>
-              ))
+                </Row>,
+                long && i === 1 ? <NativeSlot key="ad" state={nativeAd} /> : null,
+              ])
             )}
 
             {widgets.length > 0 ? (
               <Text color={colors.onSurfaceVariant} style={{ typography: "bodySmall" }}>Press and hold a widget for more actions.</Text>
             ) : null}
+            {seen && shown.length > 0 ? <BannerSlot /> : null}
           </LazyColumn>
         </Column>
 

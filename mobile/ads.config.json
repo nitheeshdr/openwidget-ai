@@ -1,0 +1,17 @@
+{
+  "test": {
+    "android": {
+      "appId": "ca-app-pub-3940256099942544~3347511713",
+      "banner": "ca-app-pub-3940256099942544/9214589741",
+      "native": "ca-app-pub-3940256099942544/2247696110"
+    }
+  },
+  "production": {
+    "android": {
+      "appId": "ca-app-pub-6621171335214437~6569856624",
+      "banner": "ca-app-pub-6621171335214437/5256774955",
+      "native": "ca-app-pub-6621171335214437/5392506322"
+    }
+  },
+  "testDeviceIds": []
+}

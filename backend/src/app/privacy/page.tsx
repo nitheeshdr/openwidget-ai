@@ -11,7 +11,7 @@ export const metadata: Metadata = pageMetadata({
   path: "/privacy",
 });
 
-const UPDATED = "19 December 2026";
+const UPDATED = "23 December 2026";
 
 export default function Privacy() {
   return (
@@ -26,7 +26,7 @@ export default function Privacy() {
 
       <p>
         OpenWidget AI (“the app”, package <code>com.setupsworks.openwidget</code>) is made by <b>Setups Works</b> (“we”, “us”). This page explains what the app
-        collects, why, who receives it, and how you can delete it. The short version: there are no accounts, no ads, and we never sell your data.
+        collects, why, who receives it, and how you can delete it. The short version: there are no accounts, the Free plan shows ads from Google, Pro has no ads, and we never sell your data.
       </p>
 
       <h2>What stays on your phone</h2>
@@ -71,17 +71,23 @@ export default function Privacy() {
           <a href="https://policies.google.com/privacy" rel="noopener noreferrer">Google’s privacy policy</a>.
         </li>
         <li>
+          <b>Google AdMob</b> shows the ads on the Free plan. To choose, deliver and measure ads and to prevent fraud, Google receives your IP address (which gives an approximate location), device details such as model,
+          Android version and language, app identifiers, and which ads you saw or tapped. The app blocks access to your Android advertising ID. We do not send Google your widgets, prompts or chats for ads. See{" "}
+          <a href="https://policies.google.com/technologies/partner-sites" rel="noopener noreferrer">how Google uses this data</a>.
+        </li>
+        <li>
           <b>Hosting.</b> The server runs on Vercel and stores data in MongoDB Atlas, both encrypted in transit.
         </li>
         <li><b>GitHub.</b> The app checks GitHub for new releases. GitHub sees a normal web request from your device.</li>
       </ul>
-      <p>We do not sell your data, share it for advertising, or track you across other apps.</p>
+      <p>We do not sell your data. Ad data is collected by Google, as described above, and only on the Free plan. No ads are requested for Pro users.</p>
 
       <h2>Your choices</h2>
       <ul>
-        <li><b>Turn off usage sharing.</b> Settings → Privacy &amp; data → Usage analytics. This stops our anonymous events, Firebase Analytics and Crashlytics.</li>
+        <li><b>Turn off usage sharing.</b> Settings → Privacy &amp; data → Usage analytics. This stops our anonymous events, Firebase Analytics and Crashlytics. It does not turn off ads.</li>
+        <li><b>Ad choices.</b> Where the law requires it, for example in the European Economic Area and the UK, the app asks for your consent before it requests any ads. You can change that choice under Settings → Privacy &amp; data → Ad privacy choices.</li>
         <li><b>Export.</b> Settings → Privacy &amp; data → Export my widgets.</li>
-        <li><b>Delete.</b> Settings → Privacy &amp; data → Delete all my data. This removes your device record, usage and event data from our server and clears widgets and chats on the phone. It also cancels an active subscription.</li>
+        <li><b>Delete.</b> Settings → Privacy &amp; data → Delete all my data. This removes your device record, usage and event data from our server and clears widgets and chats on the phone. It also cancels an active subscription. Data already held by Google is covered by Google’s privacy policy.</li>
         <li><b>Remove your own API key</b> any time in Settings → Billing &amp; plan.</li>
       </ul>
       <div className="box">Payment records are kept after deletion because we have to keep financial records. They contain no name or contact details, only the payment ID, amount and date.</div>
