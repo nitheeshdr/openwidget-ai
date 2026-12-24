@@ -142,7 +142,7 @@ The app's update check and the website's **Download** button both read the lates
 
 ## Ads (AdMob)
 
-Free users see banner and native ads in My widgets and Templates. Pro users never do.
+Free users see banner and native ads in My widgets and Templates. Pro users never do. The banner is docked above the tab bar, so no content scrolls under it; keep it that way, and keep messages and buttons off ads (AdMob treats overlaps as causing accidental clicks).
 
 - All IDs live in `mobile/ads.config.json`. Development builds always use Google's test IDs. Release builds use the `production` IDs, and show no ads while any of them is empty.
 - The ads SDK is a native module. Expo Go shows labelled placeholders instead. For the test ads, connect a phone and run `npx expo prebuild --platform android`, then `npx expo run:android --device`, in `mobile/`.

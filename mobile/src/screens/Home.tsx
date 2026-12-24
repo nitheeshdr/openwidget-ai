@@ -18,9 +18,9 @@ import {
   useMaterialColors,
 } from "@expo/ui/jetpack-compose";
 import { Shapes, background, clip, fillMaxSize, fillMaxWidth, padding, paddingAll, size, weight, width } from "@expo/ui/jetpack-compose/modifiers";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Share } from "react-native";
-import { BannerSlot } from "../ads/BannerSlot";
+import { useListEndSpace } from "../ads/AdsProvider";
 import { NativeSlot, useNativeSlot } from "../ads/NativeSlot";
 import { WidgetCard } from "../components/WidgetCompose";
 import { addToHomeScreen } from "../homeWidget";
@@ -61,16 +61,12 @@ function toRows(ws: StoredWidget[], grid = false): StoredWidget[][] {
 
 function Content() {
   const colors = useMaterialColors();
+  const listEnd = useListEndSpace();
   const { widgets, goTab, setDraft, removeWidget, restoreWidget, duplicateWidget, togglePin, patchWidgetState, me, showToast, tab } = useApp();
   const [sel, setSel] = useState<StoredWidget | null>(null);
   const [filter, setFilter] = useState<Filter>("all");
   const [grid, setGrid] = useState(false);
   const max = me?.maxWidgets ?? 6;
-  // Every tab stays mounted, so wait until this one has been opened before asking for an ad, then keep it.
-  const [seen, setSeen] = useState(tab === 0);
-  useEffect(() => {
-    if (tab === 0) setSeen(true);
-  }, [tab]);
   const sorted = [...widgets].sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned) || b.createdAt - a.createdAt);
   const shown = sorted.filter((w) => (filter === "all" ? true : filter === "pinned" ? !!w.pinned : sizeOf(w) === filter));
 
@@ -127,7 +123,7 @@ function Content() {
             </TopAppBar.Actions>
           </TopAppBar>
 
-          <LazyColumn modifiers={[fillMaxWidth(), weight(1)]} verticalArrangement={{ spacedBy: 12 }} contentPadding={{ start: 16, end: 16, top: 4, bottom: 130 }}>
+          <LazyColumn modifiers={[fillMaxWidth(), weight(1)]} verticalArrangement={{ spacedBy: 12 }} contentPadding={{ start: 16, end: 16, top: 4, bottom: listEnd }}>
             {widgets.length > 0 ? (
               <>
                 <LazyRow horizontalArrangement={{ spacedBy: 8 }} modifiers={[fillMaxWidth()]}>
@@ -179,7 +175,6 @@ function Content() {
             {widgets.length > 0 ? (
               <Text color={colors.onSurfaceVariant} style={{ typography: "bodySmall" }}>Press and hold a widget for more actions.</Text>
             ) : null}
-            {seen && shown.length > 0 ? <BannerSlot /> : null}
           </LazyColumn>
         </Column>
 

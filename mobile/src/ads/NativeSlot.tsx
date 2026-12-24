@@ -12,14 +12,19 @@ const MAX_AGE_MS = 60 * 60_000;
 
 export type NativeSlotState = { kind: "none" } | { kind: "placeholder" } | { kind: "loading" } | { kind: "ad"; ad: NativeAd };
 
+/** Shortest wait before a failed slot asks again. */
+const RETRY_MS = 60_000;
+
 /**
  * Loads one native ad the first time `visible` is true and keeps it, so filtering or switching tabs never requests another.
- * Call it in the screen, not in the list item. A failed load isn't retried until the app restarts.
+ * Call it in the screen, not in the list item. A failed load is retried only when the screen is opened again, so a card
+ * never appears under the user's finger while they are using the list.
  */
 export function useNativeSlot(visible: boolean): NativeSlotState {
   const { status } = useAds();
   const [ad, setAd] = useState<NativeAd | null>(null);
   const [failed, setFailed] = useState(false);
+  const failedAt = useRef(0);
   const requestedAt = useRef(0);
   const held = useRef<NativeAd | null>(null);
   const alive = useRef(true);
@@ -35,7 +40,13 @@ export function useNativeSlot(visible: boolean): NativeSlotState {
 
   useEffect(() => {
     const sdk = adsSdk();
-    if (!visible || failed || status !== "ready" || !sdk || !AD_UNITS) return;
+    if (!visible || status !== "ready" || !sdk || !AD_UNITS) return;
+    if (failedAt.current) {
+      if (Date.now() - failedAt.current < RETRY_MS) return;
+      failedAt.current = 0;
+      requestedAt.current = 0;
+      setFailed(false);
+    }
     if (requestedAt.current && Date.now() - requestedAt.current < MAX_AGE_MS) return;
     requestedAt.current = Date.now();
     sdk.NativeAd.createForAdRequest(AD_UNITS.native, {
@@ -51,9 +62,11 @@ export function useNativeSlot(visible: boolean): NativeSlotState {
       })
       .catch((e) => {
         if (__DEV__) console.log("[ads] native:", e);
-        if (alive.current && !held.current) setFailed(true);
+        if (!alive.current || held.current) return;
+        failedAt.current = Date.now();
+        setFailed(true);
       });
-  }, [visible, failed, status]);
+  }, [visible, status]);
 
   if (status === "placeholder") return { kind: "placeholder" };
   if (status !== "ready" || failed) return { kind: "none" };

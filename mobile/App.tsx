@@ -4,7 +4,8 @@ import { StatusBar } from "expo-status-bar";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Keyboard, StyleSheet, View, useColorScheme } from "react-native";
 import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
-import { AdsProvider } from "./src/ads/AdsProvider";
+import { AdsProvider, useAds } from "./src/ads/AdsProvider";
+import { AnchoredBanner } from "./src/ads/AnchoredBanner";
 import { track } from "./src/analytics";
 import { initCrashReporting } from "./src/firebase";
 import { Splash } from "./src/components/Splash";
@@ -28,7 +29,7 @@ const SCREENS = [Home, Studio, Settings, Templates];
 const BAR_TABS = [TABS[0], TABS[3], TABS[2]];
 
 /** Material 3 snackbar for toasts (with optional action). */
-function Toasts() {
+function Toasts({ bottom }: { bottom: number }) {
   const { toast, hideToast } = useApp();
   const ref = useRef<SnackbarHostRef>(null);
   useEffect(() => {
@@ -44,7 +45,7 @@ function Toasts() {
     })();
   }, [toast, hideToast]);
   return (
-    <AppHost matchContents={{ vertical: true }} style={{ position: "absolute", left: 0, right: 0, bottom: 100 }}>
+    <AppHost matchContents={{ vertical: true }} style={{ position: "absolute", left: 0, right: 0, bottom }}>
       <Box modifiers={[align("bottomCenter"), fillMaxWidth()]}>
         <SnackbarHost ref={ref} />
       </Box>
@@ -60,6 +61,29 @@ function Background() {
         <Box modifiers={[fillMaxSize()]} />
       </Surface>
     </AppHost>
+  );
+}
+
+/**
+ * The tab screens, with the banner docked under Widgets and Templates. While ads are on, those two also end above the
+ * tab bar, so the bar never covers an ad.
+ */
+function Screens({ tab, kb, bottomInset, onAdHeight }: { tab: number; kb: number; bottomInset: number; onAdHeight: (h: number) => void }) {
+  const { status } = useAds();
+  const adTab = tab === 0 || tab === 3;
+  const aboveBar = tab === 1 || (adTab && status !== "off");
+  return (
+    <View style={{ flex: 1, paddingBottom: kb > 0 ? kb : aboveBar ? NAV_SPACE + bottomInset : 0 }}>
+      <View style={{ flex: 1 }}>
+        {/* Keep every tab mounted so Create/Chat state survives tab switches. */}
+        {SCREENS.map((Screen, i) => (
+          <View key={TABS[i].key} style={{ flex: 1, display: tab === i ? "flex" : "none" }}>
+            <Screen />
+          </View>
+        ))}
+      </View>
+      <AnchoredBanner visible={adTab && kb === 0} onHeight={onAdHeight} />
+    </View>
   );
 }
 
@@ -79,6 +103,7 @@ function Shell() {
   const { ready, onboarded, themeMode, tab, goTab, me } = useApp();
   const [splashDone, setSplashDone] = useState(false);
   const endSplash = useCallback(() => setSplashDone(true), []);
+  const [adHeight, setAdHeight] = useState(0);
   const dark = themeMode === "system" ? system === "dark" : themeMode === "dark";
 
   useEffect(() => {
@@ -108,17 +133,11 @@ function Shell() {
     <View style={{ flex: 1, paddingTop: insets.top }}>
       <Background />
       <StatusBar style={dark ? "light" : "dark"} />
-      <View style={{ flex: 1, paddingBottom: kb > 0 ? kb : tab === 1 ? NAV_SPACE + insets.bottom : 0 }}>
-        {/* Keep every tab mounted so Create/Chat state survives tab switches. */}
-        {SCREENS.map((Screen, i) => (
-          <View key={TABS[i].key} style={{ flex: 1, display: tab === i ? "flex" : "none" }}>
-            <Screen />
-          </View>
-        ))}
-      </View>
+      <Screens tab={tab} kb={kb} bottomInset={insets.bottom} onAdHeight={setAdHeight} />
 
       <FloatingNav tabs={BAR_TABS} action={TABS[1]} current={tab} onGo={goTab} />
-      <Toasts />
+      {/* a message must never cover the ad */}
+      <Toasts bottom={adHeight ? NAV_SPACE + insets.bottom + adHeight + 8 : 100} />
       {!splashDone ? <Splash ready onDone={endSplash} /> : null}
     </View>
     </AdsProvider>

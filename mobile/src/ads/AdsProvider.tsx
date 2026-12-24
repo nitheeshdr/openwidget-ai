@@ -13,6 +13,8 @@ interface AdsCtx {
 
 const Ctx = createContext<AdsCtx>({ status: "off", openPrivacyOptions: null });
 export const useAds = () => useContext(Ctx);
+/** Room a tab list keeps at its end: the floating tab bar covers it, unless ads are on and the screen ends above the bar. */
+export const useListEndSpace = () => (useAds().status === "off" ? 130 : 16);
 
 let initialized: Promise<unknown> | null = null;
 /** Starts the SDK once per app run, with test devices registered before the first request. */

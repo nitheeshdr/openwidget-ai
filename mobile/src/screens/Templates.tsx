@@ -22,6 +22,7 @@ import {
 } from "@expo/ui/jetpack-compose";
 import { Shapes, background, clickable, clip, fillMaxSize, fillMaxWidth, padding, paddingAll, size, weight, width } from "@expo/ui/jetpack-compose/modifiers";
 import React, { useMemo, useState } from "react";
+import { useListEndSpace } from "../ads/AdsProvider";
 import { NativeSlot, useNativeSlot } from "../ads/NativeSlot";
 import { track } from "../analytics";
 import { WidgetCard } from "../components/WidgetCompose";
@@ -38,6 +39,7 @@ const asWidget = (t: Template): StoredWidget => ({ id: `tpl-${t.id}`, spec: t.sp
 
 function Content() {
   const colors = useMaterialColors();
+  const listEnd = useListEndSpace();
   const { addWidget, showToast, tab } = useApp();
   const ads = [useNativeSlot(tab === 3), useNativeSlot(tab === 3)];
   const query = useNativeState("");
@@ -156,7 +158,7 @@ function Content() {
           </LazyRow>
         </Column>
 
-        <LazyColumn modifiers={[fillMaxWidth(), weight(1)]} verticalArrangement={{ spacedBy: 10 }} contentPadding={{ start: 16, end: 16, top: 0, bottom: 130 }}>
+        <LazyColumn modifiers={[fillMaxWidth(), weight(1)]} verticalArrangement={{ spacedBy: 10 }} contentPadding={{ start: 16, end: 16, top: 0, bottom: listEnd }}>
           {list.length === 0 ? (
             <Text color={colors.onSurfaceVariant} modifiers={[paddingAll(12)]}>No templates match your search.</Text>
           ) : (
