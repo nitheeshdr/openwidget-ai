@@ -162,7 +162,7 @@ Copies installed from Google Play update through Play's in-app update screen (`m
 
 Pro users never see ads. Free users see:
 
-- **Banner** (anchored adaptive): My widgets, Templates and Settings, except the Billing and Privacy pages. It is docked above the tab bar, so no content scrolls under it; keep it that way, and keep messages and buttons off ads (AdMob treats overlaps as causing accidental clicks).
+- **Banner** (320x50, or 728x90 on tablets): My widgets, Templates and Settings, except the Billing and Privacy pages. It is docked above the tab bar, so no content scrolls under it; keep it that way, and keep messages and buttons off ads (AdMob treats overlaps as causing accidental clicks).
 - **Native:** My widgets (after the second row), Templates (after each of the first three sections) and the end of the Create start page. One ad is always loaded ahead (`mobile/src/ads/nativeStock.ts`). A slot gets a new ad only when its screen is opened again, at least a minute after the last one was seen.
 
 Consent and loading start during the splash screen, using the plan the server gave last time.

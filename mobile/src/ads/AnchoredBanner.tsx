@@ -9,13 +9,16 @@ import { adsSdk } from "./sdk";
 
 /** Clear, non-tappable space between the screen's content and the ad, so a tap meant for the content misses it. */
 const GAP = 12;
-/** Height kept while the first ad loads, so content doesn't move under the user's finger when it arrives. */
-const RESERVED = 100;
+/**
+ * Google's fixed sizes: 320x50 on phones, 728x90 where it fits (tablets). The adaptive anchored banner is not used because
+ * the ads SDK now only offers its large version (the library maps the old, small one to it too), about twice as tall.
+ */
+const LEADERBOARD_WIDTH = 728;
 /** Waits before asking again after a failed load. The last one repeats, so a phone that was offline gets its ad later. */
 const RETRY_MS = [30_000, 60_000, 120_000, 300_000];
 
 /**
- * Google's anchored adaptive banner, docked below the screen's content and above the tab bar: nothing scrolls under it
+ * A standard banner, docked below the screen's content and above the tab bar: nothing scrolls under it
  * or covers it. It stays mounted while hidden, so switching tabs never requests another ad.
  */
 export function AnchoredBanner({ visible, onHeight }: { visible: boolean; onHeight: (height: number) => void }) {
@@ -48,7 +51,7 @@ export function AnchoredBanner({ visible, onHeight }: { visible: boolean; onHeig
 
 function Banner() {
   const sdk = adsSdk();
-  const { width } = useWindowDimensions();
+  const wide = useWindowDimensions().width >= LEADERBOARD_WIDTH;
   const ref = useRef<BannerAd>(null);
   const [state, setState] = useState<"loading" | "loaded" | "failed">("loading");
   const failures = useRef(0);
@@ -58,12 +61,11 @@ function Banner() {
   if (!sdk || !AD_UNITS) return null;
   return (
     // A failed slot takes no space, but the ad view stays so that it can load again.
-    <View style={state === "failed" ? styles.collapsed : styles.slot}>
+    <View style={state === "failed" ? styles.collapsed : [styles.slot, wide && styles.wideSlot]}>
       <sdk.BannerAd
         ref={ref}
         unitId={AD_UNITS.banner}
-        size={sdk.BannerAdSize.LARGE_ANCHORED_ADAPTIVE_BANNER}
-        width={Math.floor(width)}
+        size={wide ? sdk.BannerAdSize.LEADERBOARD : sdk.BannerAdSize.BANNER}
         onAdLoaded={() => {
           clearTimeout(timer.current);
           failures.current = 0;
@@ -83,7 +85,9 @@ function Banner() {
 }
 
 const styles = StyleSheet.create({
-  slot: { marginTop: GAP, minHeight: RESERVED, alignItems: "center", justifyContent: "center" },
+  // The ad's height is kept while it loads, so content doesn't move under the user's finger when it arrives.
+  slot: { marginTop: GAP, minHeight: 50, alignItems: "center", justifyContent: "center" },
+  wideSlot: { minHeight: 90 },
   placeholder: { marginHorizontal: 16, borderRadius: 12, borderWidth: 1, borderStyle: "dashed" },
   collapsed: { height: 0, overflow: "hidden" },
 });
