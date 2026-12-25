@@ -1,5 +1,6 @@
 import { Platform } from "react-native";
 import ads from "../../ads.config.json";
+import { FOSS } from "../config";
 
 /** Every AdMob ID lives in ads.config.json. This picks the right set for the build. */
 export interface AdUnits {
@@ -15,7 +16,7 @@ const isRealId = (id: string, sep: "~" | "/") => new RegExp(`^ca-app-pub-\\d{16}
  * while working on the app. Release builds use the real units, or show no ads at all when any ID is missing.
  */
 export const AD_UNITS: AdUnits | null = (() => {
-  if (Platform.OS !== "android") return null;
+  if (FOSS || Platform.OS !== "android") return null;
   if (__DEV__) return ads.test.android;
   const p = ads.production.android;
   return isRealId(p.appId, "~") && isRealId(p.banner, "/") && isRealId(p.native, "/") ? p : null;

@@ -2,6 +2,8 @@
  * Firebase Analytics + Crashlytics. These are native modules: they're missing in Expo Go and in builds
  * made before they were added, so everything here quietly does nothing in that case.
  */
+import { FOSS } from "./config";
+
 type Props = Record<string, string | number | boolean>;
 
 interface Native {
@@ -12,6 +14,7 @@ interface Native {
 let native: Native | null | undefined;
 function fb(): Native | null {
   if (native !== undefined) return native;
+  if (FOSS) return (native = null);
   try {
     const analytics = require("@react-native-firebase/analytics").default;
     const crashlytics = require("@react-native-firebase/crashlytics").default;

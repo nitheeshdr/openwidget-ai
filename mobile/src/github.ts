@@ -1,5 +1,5 @@
 import Constants from "expo-constants";
-import { GITHUB_REPO } from "./config";
+import { FOSS, GITHUB_REPO } from "./config";
 
 export interface RepoInfo {
   stars: number;
@@ -41,7 +41,10 @@ export async function fetchRepo(): Promise<RepoInfo> {
 
 export async function fetchLatestRelease(): Promise<ReleaseInfo> {
   const j = await gh<any>("/releases/latest");
-  const apk = (j.assets as any[] | undefined)?.find((a) => String(a.name).toLowerCase().endsWith(".apk"));
+  const apk = (j.assets as any[] | undefined)?.find((a) => {
+    const name = String(a.name).toLowerCase();
+    return name.endsWith(".apk") && name.includes("foss") === FOSS; // each build updates to its own kind
+  });
   return {
     version: String(j.tag_name).replace(/^v/i, ""),
     name: j.name || j.tag_name,

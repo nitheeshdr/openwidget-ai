@@ -140,6 +140,20 @@ The app's update check and the website's **Download** button both read the lates
 
 **Webhook setup.** In the Razorpay dashboard, go to Settings → Webhooks and add `<APP_URL>/api/billing/webhook` with the same secret as `RAZORPAY_WEBHOOK_SECRET`. Enable `order.paid`, `payment_link.paid`, `subscription.activated`, `subscription.charged`, `subscription.cancelled`, `subscription.completed` and `subscription.halted`. Signatures are verified with HMAC-SHA256.
 
+## FOSS build
+
+Each GitHub release has a second APK, `OpenWidget-AI-FOSS-<version>.apk`, built without AdMob, Firebase (Analytics and Crashlytics) or the Razorpay SDK. It shows no ads, and paying, if you choose to, happens on a web page. It still uses the hosted backend and AI model for AI features, and sends the app's own anonymous usage events to that backend unless you switch "Usage analytics" off.
+
+To build it yourself, in `mobile/`:
+
+```bash
+EXPO_PUBLIC_FOSS=1 npx expo prebuild --platform android --clean
+EXPO_PUBLIC_FOSS=1 ./android/gradlew -p android assembleRelease
+node ../scripts/check-foss-apk.mjs android/app/build/outputs/apk/release/app-release.apk
+```
+
+Both builds use the same package name, so one replaces the other.
+
 ## Ads (AdMob)
 
 Free users see banner and native ads in My widgets and Templates. Pro users never do. The banner is docked above the tab bar, so no content scrolls under it; keep it that way, and keep messages and buttons off ads (AdMob treats overlaps as causing accidental clicks).

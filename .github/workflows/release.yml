@@ -98,7 +98,7 @@ jobs:
             echo "signed=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Build APK
+      - name: Build APK and AAB
         working-directory: mobile/android
         env:
           KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -109,12 +109,41 @@ jobs:
           if [ "${{ steps.sign.outputs.signed }}" = "true" ]; then
             ARGS="-Pandroid.injected.signing.store.file=$RUNNER_TEMP/release.keystore -Pandroid.injected.signing.store.password=$KS_PASS -Pandroid.injected.signing.key.alias=$KEY_ALIAS -Pandroid.injected.signing.key.password=${KEY_PASS:-$KS_PASS}"
           fi
-          ./gradlew assembleRelease --no-daemon $ARGS
+          ./gradlew assembleRelease bundleRelease --no-daemon $ARGS
 
-      - name: Name the APK
+      - name: Name the APK and AAB
         run: |
           cp mobile/android/app/build/outputs/apk/release/app-release.apk "OpenWidget-AI-${{ steps.v.outputs.version }}.apk"
           sha256sum "OpenWidget-AI-${{ steps.v.outputs.version }}.apk" > "OpenWidget-AI-${{ steps.v.outputs.version }}.apk.sha256"
+          # The .aab is what you upload to Play Console.
+          cp mobile/android/app/build/outputs/bundle/release/app-release.aab "OpenWidget-AI-${{ steps.v.outputs.version }}.aab"
+          sha256sum "OpenWidget-AI-${{ steps.v.outputs.version }}.aab" > "OpenWidget-AI-${{ steps.v.outputs.version }}.aab.sha256"
+          # Certificate fingerprint of the APK, to compare with Play Console → App signing.
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          { echo "### APK signing certificate"; echo '```'; "$APKSIGNER" verify --print-certs "OpenWidget-AI-${{ steps.v.outputs.version }}.apk" | grep -i "SHA-256"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      # Second APK without AdMob, Firebase or the Razorpay SDK. --clean removes the first Android project.
+      - name: Build FOSS APK
+        working-directory: mobile
+        env:
+          EXPO_PUBLIC_FOSS: "1"
+          EXPO_PUBLIC_GITHUB_REPO: ${{ github.repository }}
+          EXPO_PUBLIC_API_URL: ${{ vars.API_URL }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          rm -f google-services.json
+          npx expo prebuild --platform android --no-install --clean
+          ARGS=""
+          if [ "${{ steps.sign.outputs.signed }}" = "true" ]; then
+            ARGS="-Pandroid.injected.signing.store.file=$RUNNER_TEMP/release.keystore -Pandroid.injected.signing.store.password=$KS_PASS -Pandroid.injected.signing.key.alias=$KEY_ALIAS -Pandroid.injected.signing.key.password=${KEY_PASS:-$KS_PASS}"
+          fi
+          (cd android && ./gradlew assembleRelease --no-daemon $ARGS)
+          APK="../OpenWidget-AI-FOSS-${{ steps.v.outputs.version }}.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk "$APK"
+          node ../scripts/check-foss-apk.mjs "$APK"
+          (cd .. && sha256sum "$(basename "$APK")" > "$(basename "$APK").sha256")
 
       - name: Commit version and tag
         run: |
@@ -137,3 +166,7 @@ jobs:
           files: |
             OpenWidget-AI-${{ steps.v.outputs.version }}.apk
             OpenWidget-AI-${{ steps.v.outputs.version }}.apk.sha256
+            OpenWidget-AI-${{ steps.v.outputs.version }}.aab
+            OpenWidget-AI-${{ steps.v.outputs.version }}.aab.sha256
+            OpenWidget-AI-FOSS-${{ steps.v.outputs.version }}.apk
+            OpenWidget-AI-FOSS-${{ steps.v.outputs.version }}.apk.sha256

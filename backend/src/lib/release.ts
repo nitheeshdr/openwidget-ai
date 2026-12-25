@@ -21,7 +21,7 @@ export async function latestRelease(): Promise<LatestRelease | null> {
     const r = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/releases/latest`, { headers: headers(), next: { revalidate: 300 } });
     if (!r.ok) return null;
     const j = await r.json();
-    const a = (j.assets as any[] | undefined)?.find((x) => String(x.name).toLowerCase().endsWith(".apk"));
+    const a = (j.assets as any[] | undefined)?.find((x) => /\.apk$/i.test(x.name) && !/foss/i.test(x.name)); // the standard build
     return {
       version: String(j.tag_name).replace(/^v/i, ""),
       tag: j.tag_name,
