@@ -37,8 +37,8 @@ const FILTERS: { v: Filter; label: string }[] = [
   { v: "medium", label: "Medium" },
   { v: "large", label: "Large" },
 ];
-/** Rows of widgets needed before an ad goes in the middle. */
-const LONG_LIST = 4;
+/** Rows of widgets shown above the native ad. Shorter lists get none, so there is always more content than ads. */
+const ROWS_BEFORE_AD = 2;
 const sizeOf = (w: StoredWidget) => w.spec.size ?? "medium";
 
 /** Pairs consecutive small widgets into one row; everything else gets its own row. */
@@ -71,9 +71,8 @@ function Content() {
   const shown = sorted.filter((w) => (filter === "all" ? true : filter === "pinned" ? !!w.pinned : sizeOf(w) === filter));
 
   const rows = toRows(shown, grid);
-  // A long, unfiltered list also gets one native ad in the middle; there is always more content than ads.
-  const long = filter === "all" && rows.length >= LONG_LIST;
-  const nativeAd = useNativeSlot(tab === 0 && long);
+  const hasAd = filter === "all" && rows.length >= ROWS_BEFORE_AD;
+  const nativeAd = useNativeSlot(tab === 0 && hasAd);
 
   const act = (label: string, icon: (typeof ICONS)[keyof typeof ICONS], run: () => void, danger = false) => (
     <TextButton key={label} onClick={() => { setSel(null); run(); }} modifiers={[fillMaxWidth()]}>
@@ -168,7 +167,7 @@ function Content() {
                   ))}
                   {row.length === 1 && (grid || sizeOf(row[0]) === "small") ? <Spacer modifiers={[weight(1)]} /> : null}
                 </Row>,
-                long && i === 1 ? <NativeSlot key="ad" state={nativeAd} /> : null,
+                hasAd && i === ROWS_BEFORE_AD - 1 ? <NativeSlot key="ad" state={nativeAd} /> : null,
               ])
             )}
 

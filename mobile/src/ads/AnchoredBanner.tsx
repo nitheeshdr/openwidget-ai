@@ -11,7 +11,7 @@ import { adsSdk } from "./sdk";
 const GAP = 12;
 /** Height kept while the first ad loads, so content doesn't move under the user's finger when it arrives. */
 const RESERVED = 100;
-/** Waits before asking again after a failed load. After the last one, only AdMob's own refresh can fill the slot. */
+/** Waits before asking again after a failed load. The last one repeats, so a phone that was offline gets its ad later. */
 const RETRY_MS = [30_000, 60_000, 120_000, 300_000];
 
 /**
@@ -73,9 +73,9 @@ function Banner() {
           if (__DEV__) console.log("[ads] banner:", e.message);
           // a failed refresh keeps the ad that is already showing
           setState((s) => (s === "loaded" ? s : "failed"));
-          const wait = RETRY_MS[failures.current++];
+          const wait = RETRY_MS[Math.min(failures.current++, RETRY_MS.length - 1)];
           clearTimeout(timer.current);
-          if (wait) timer.current = setTimeout(() => ref.current?.load(), wait);
+          timer.current = setTimeout(() => ref.current?.load(), wait);
         }}
       />
     </View>

@@ -15,7 +15,7 @@ import Settings from "./src/screens/Settings";
 import Studio from "./src/screens/Studio";
 import Templates from "./src/screens/Templates";
 import { FloatingNav, NAV_SPACE } from "./src/components/FloatingNav";
-import { AppProvider, useApp } from "./src/state";
+import { AppProvider, useApp, type SettingsPage } from "./src/state";
 import { AppHost } from "./src/ui";
 
 // Index = screen order. The bar shows Widgets, Templates and Settings in the capsule, and Create (build + chat in one) as its own round button.
@@ -64,14 +64,18 @@ function Background() {
   );
 }
 
+/** Settings pages without a banner: paying, and privacy choices (where "Delete all my data" is). */
+const NO_AD_PAGES: (SettingsPage | null)[] = ["billing", "privacy"];
+
 /**
- * The tab screens, with the banner docked under Widgets and Templates. While ads are on, those two also end above the
- * tab bar, so the bar never covers an ad.
+ * The tab screens, with the banner docked under Widgets, Templates and Settings. While ads are on, those also end above
+ * the tab bar, so the bar never covers an ad. Create has no banner: it would sit right under the message box.
  */
 function Screens({ tab, kb, bottomInset, onAdHeight }: { tab: number; kb: number; bottomInset: number; onAdHeight: (h: number) => void }) {
   const { status } = useAds();
-  const adTab = tab === 0 || tab === 3;
-  const aboveBar = tab === 1 || (adTab && status !== "off");
+  const { settingsPage } = useApp();
+  const banner = tab === 0 || tab === 3 || (tab === 2 && !NO_AD_PAGES.includes(settingsPage));
+  const aboveBar = tab === 1 || status !== "off";
   return (
     <View style={{ flex: 1, paddingBottom: kb > 0 ? kb : aboveBar ? NAV_SPACE + bottomInset : 0 }}>
       <View style={{ flex: 1 }}>
@@ -82,7 +86,7 @@ function Screens({ tab, kb, bottomInset, onAdHeight }: { tab: number; kb: number
           </View>
         ))}
       </View>
-      <AnchoredBanner visible={adTab && kb === 0} onHeight={onAdHeight} />
+      <AnchoredBanner visible={banner && kb === 0} onHeight={onAdHeight} />
     </View>
   );
 }
@@ -100,7 +104,7 @@ function Shell() {
     };
   }, []);
   const insets = useSafeAreaInsets();
-  const { ready, onboarded, themeMode, tab, goTab, me } = useApp();
+  const { ready, onboarded, themeMode, tab, goTab, plan } = useApp();
   const [splashDone, setSplashDone] = useState(false);
   const endSplash = useCallback(() => setSplashDone(true), []);
   const [adHeight, setAdHeight] = useState(0);
@@ -127,9 +131,10 @@ function Shell() {
     );
   }
 
-  // Ads are for the Free plan only. While the plan is unknown (offline, still loading) show none, so Pro users never see one.
+  // Ads are for the Free plan only. Until the server answers, go by the plan it gave last time, so ads can load
+  // during the splash screen. While the plan was never known show none, so Pro users never see one.
   return (
-    <AdsProvider enabled={splashDone && me?.plan === "free"}>
+    <AdsProvider enabled={plan === "free"} canPrompt={splashDone}>
     <View style={{ flex: 1, paddingTop: insets.top }}>
       <Background />
       <StatusBar style={dark ? "light" : "dark"} />

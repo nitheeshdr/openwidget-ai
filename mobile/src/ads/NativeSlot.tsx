@@ -4,68 +4,68 @@ import React, { useEffect, useRef, useState } from "react";
 import { Image, StyleSheet, Text, View } from "react-native";
 import type { NativeAd } from "react-native-google-mobile-ads";
 import { useAds } from "./AdsProvider";
-import { AD_UNITS } from "./config";
+import { MAX_AGE_MS, takeAd, takeReady } from "./nativeStock";
 import { adsSdk } from "./sdk";
 
-/** Google counts no revenue for a native ad first shown more than an hour after loading. */
-const MAX_AGE_MS = 60 * 60_000;
+/** How long an ad stays before opening the screen again may replace it. */
+const MIN_SHOW_MS = 60_000;
 
 export type NativeSlotState = { kind: "none" } | { kind: "placeholder" } | { kind: "loading" } | { kind: "ad"; ad: NativeAd };
 
-/** Shortest wait before a failed slot asks again. */
-const RETRY_MS = 60_000;
-
 /**
- * Loads one native ad the first time `visible` is true and keeps it, so filtering or switching tabs never requests another.
- * Call it in the screen, not in the list item. A failed load is retried only when the screen is opened again, so a card
- * never appears under the user's finger while they are using the list.
+ * Holds one native ad for a place on a screen, filled from the preloaded stock the first time `visible` is true.
+ * Call it in the screen, not in the list item, so filtering and scrolling never request another ad.
+ *
+ * The ad only ever changes at the moment the screen is opened, never while someone is using it, and only once it has
+ * been seen (counted an impression) for a while, or has gone unseen for so long that it no longer pays. A failed load is likewise retried only when the screen is opened again.
  */
 export function useNativeSlot(visible: boolean): NativeSlotState {
   const { status } = useAds();
   const [ad, setAd] = useState<NativeAd | null>(null);
   const [failed, setFailed] = useState(false);
-  const failedAt = useRef(0);
-  const requestedAt = useRef(0);
-  const held = useRef<NativeAd | null>(null);
+  const held = useRef<{ ad: NativeAd; at: number; seenAt: number } | null>(null);
+  const waiting = useRef(false);
   const alive = useRef(true);
 
   useEffect(() => {
     alive.current = true;
     return () => {
       alive.current = false;
-      held.current?.destroy();
+      held.current?.ad.destroy();
       held.current = null;
     };
   }, []);
 
   useEffect(() => {
     const sdk = adsSdk();
-    if (!visible || status !== "ready" || !sdk || !AD_UNITS) return;
-    if (failedAt.current) {
-      if (Date.now() - failedAt.current < RETRY_MS) return;
-      failedAt.current = 0;
-      requestedAt.current = 0;
-      setFailed(false);
-    }
-    if (requestedAt.current && Date.now() - requestedAt.current < MAX_AGE_MS) return;
-    requestedAt.current = Date.now();
-    sdk.NativeAd.createForAdRequest(AD_UNITS.native, {
-      aspectRatio: sdk.NativeMediaAspectRatio.LANDSCAPE,
-      adChoicesPlacement: sdk.NativeAdChoicesPlacement.TOP_RIGHT,
-      startVideoMuted: true,
-    })
-      .then((next) => {
-        if (!alive.current) return next.destroy();
-        held.current?.destroy();
-        held.current = next;
-        setAd(next);
-      })
-      .catch((e) => {
-        if (__DEV__) console.log("[ads] native:", e);
-        if (!alive.current || held.current) return;
-        failedAt.current = Date.now();
-        setFailed(true);
+    if (!visible || status !== "ready" || !sdk) return;
+
+    const show = (next: NativeAd) => {
+      held.current?.ad.destroy();
+      const entry = { ad: next, at: Date.now(), seenAt: 0 };
+      next.addAdEventListener(sdk.NativeAdEventType.IMPRESSION, () => {
+        entry.seenAt ||= Date.now();
       });
+      held.current = entry;
+      setAd(next);
+    };
+
+    if (held.current) {
+      const { at, seenAt } = held.current;
+      if (Date.now() - (seenAt || at) < (seenAt ? MIN_SHOW_MS : MAX_AGE_MS)) return;
+      const next = takeReady();
+      if (next) show(next);
+      return;
+    }
+    if (waiting.current) return;
+    waiting.current = true;
+    setFailed(false);
+    void takeAd().then((next) => {
+      waiting.current = false;
+      if (!alive.current) next?.destroy();
+      else if (next) show(next);
+      else setFailed(true);
+    });
   }, [visible, status]);
 
   if (status === "placeholder") return { kind: "placeholder" };

@@ -19,6 +19,7 @@ import { Shapes, background, clip, fillMaxWidth, height, paddingAll, size, weigh
 import * as Haptics from "expo-haptics";
 import React, { useEffect, useRef, useState } from "react";
 import { ScrollView, View, type ScrollViewInstance } from "react-native";
+import { NativeSlot, useNativeSlot, type NativeSlotState } from "../ads/NativeSlot";
 import { api } from "../api";
 import { track } from "../analytics";
 import { WidgetCard } from "../components/WidgetCompose";
@@ -76,7 +77,7 @@ function AssistantTurn({ spec, editing, last, onAdd }: { spec: WidgetSpec; editi
   );
 }
 
-function Welcome({ onIdea, onTemplate }: { onIdea: (p: string) => void; onTemplate: (id: string) => void }) {
+function Welcome({ ad, onIdea, onTemplate }: { ad: NativeSlotState; onIdea: (p: string) => void; onTemplate: (id: string) => void }) {
   const colors = useMaterialColors();
   return (
     <Column horizontalAlignment="center" verticalArrangement={{ spacedBy: 14 }} modifiers={[fillMaxWidth()]}>
@@ -114,6 +115,7 @@ function Welcome({ onIdea, onTemplate }: { onIdea: (p: string) => void; onTempla
           ))}
         </FlowRow>
       </Column>
+      <NativeSlot state={ad} />
     </Column>
   );
 }
@@ -124,12 +126,15 @@ function BusyNote({ text }: { text: string }) {
 }
 
 export default function Create() {
-  const { draft, setDraft, history, saveHistory, byok, me, setCredits, addWidget, updateWidget, goTab, handleError, showToast } = useApp();
+  const { draft, setDraft, history, saveHistory, byok, me, setCredits, addWidget, updateWidget, goTab, tab, handleError, showToast } = useApp();
   const prompt = useNativeState("");
   const [thread, setThread] = useState<Turn[]>([]);
   const [editId, setEditId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const scroller = useRef<ScrollViewInstance>(null);
+
+  // At the end of the start page only, never inside a build.
+  const nativeAd = useNativeSlot(tab === 1 && thread.length === 0 && !editId);
 
   const latest = [...thread].reverse().find((t): t is Extract<Turn, { role: "assistant" }> => t.role === "assistant");
   const lastId = thread[thread.length - 1]?.id;
@@ -248,7 +253,7 @@ export default function Create() {
         keyboardShouldPersistTaps="handled">
         {thread.length === 0 ? (
           <AppHost matchContents={{ vertical: true }} style={{ width: "100%" }}>
-            <Welcome onIdea={(p) => (prompt.value = p)} onTemplate={useTemplate} />
+            <Welcome ad={nativeAd} onIdea={(p) => (prompt.value = p)} onTemplate={useTemplate} />
           </AppHost>
         ) : null}
 

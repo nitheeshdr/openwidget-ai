@@ -34,6 +34,8 @@ interface Ctx {
   analytics: boolean;
   setAnalytics: (v: boolean) => void;
   me: Me | null;
+  /** The plan from the server or, until it answers, the last one it gave. Null when it was never known. */
+  plan: Me["plan"] | null;
   refreshMe: () => Promise<void>;
   setCredits: (c: Credits) => void;
   byok: string | null;
@@ -52,8 +54,9 @@ interface Ctx {
   clearHistory: (kind: HistoryItem["kind"]) => void;
   chat: ChatMsg[];
   setChat: React.Dispatch<React.SetStateAction<ChatMsg[]>>;
-  settingsTarget: SettingsPage | null;
-  openSettings: (p: SettingsPage | null) => void;
+  /** The open Settings sub-page, or null for the main list. */
+  settingsPage: SettingsPage | null;
+  setSettingsPage: (p: SettingsPage | null) => void;
   tab: number;
   goTab: (n: number) => void;
   draft: Draft | null;
@@ -72,7 +75,7 @@ export const useApp = () => {
   return c;
 };
 
-const K = { widgets: "widgets_v1", chat: "chat_v1", settings: "settings_v1", history: "history_v1" };
+const K = { widgets: "widgets_v1", chat: "chat_v1", settings: "settings_v1", history: "history_v1", plan: "plan_v1" };
 const HISTORY_CAP = 40; // per kind
 const BYOK_KEY = "byok_key";
 
@@ -86,6 +89,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [update, setUpdate] = useState<ReleaseInfo | null>(null);
   const [analytics, setAnalyticsState] = useState(true);
   const [me, setMe] = useState<Me | null>(null);
+  const [lastPlan, setLastPlan] = useState<Me["plan"] | null>(null);
+  const plan = me?.plan ?? lastPlan;
   const feat = me?.pricing.features;
   const [byokStored, setByok] = useState<string | null>(null);
   const byok = feat && feat.byok === false ? null : byokStored; // the admin can switch bring-your-own-key off
@@ -93,7 +98,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [chat, setChat] = useState<ChatMsg[]>([]);
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [tab, setTab] = useState(0);
-  const [settingsTarget, setSettingsTarget] = useState<SettingsPage | null>(null);
+  const [settingsPage, setSettingsPage] = useState<SettingsPage | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [toast, setToast] = useState<Toast | null>(null);
   const loaded = useRef(false);
@@ -109,13 +114,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // Load everything from the device once.
   useEffect(() => {
     (async () => {
-      const [w, c, s, key, h] = await Promise.all([
+      const [w, c, s, key, h, p] = await Promise.all([
         AsyncStorage.getItem(K.widgets),
         AsyncStorage.getItem(K.chat),
         AsyncStorage.getItem(K.settings),
         SecureStore.getItemAsync(BYOK_KEY).catch(() => null),
         AsyncStorage.getItem(K.history),
+        AsyncStorage.getItem(K.plan),
       ]);
+      if (p === "free" || p === "pro") setLastPlan(p);
       if (h) setHistory(JSON.parse(h));
       if (w) setWidgets(JSON.parse(w));
       if (c) setChat(JSON.parse(c));
@@ -149,6 +156,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (loaded.current) void AsyncStorage.setItem(K.chat, JSON.stringify(chat.slice(-60)));
   }, [chat]);
+
+  useEffect(() => {
+    if (!me?.plan) return;
+    setLastPlan(me.plan);
+    void AsyncStorage.setItem(K.plan, me.plan);
+  }, [me?.plan]);
 
   // Stable identities: screens save history from effects, so these must not change when history does.
   const saveHistory = useCallback((item: HistoryItem) => {
@@ -229,6 +242,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         persistSettings({ analytics: v });
       },
       me,
+      plan,
       refreshMe,
       setCredits: (credits) => setMe((m) => (m ? { ...m, credits } : m)),
       byok,
@@ -244,7 +258,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         if (widgets.length >= max) {
           setToast({
             msg: `Your plan holds ${max} widgets. ${feat && feat.subscription === false ? "" : "Go Pro for more."}`,
-            action: feat && feat.subscription === false ? undefined : { label: "See plans", run: () => { setSettingsTarget("billing"); setTab(2); } },
+            action: feat && feat.subscription === false ? undefined : { label: "See plans", run: () => { setSettingsPage("billing"); setTab(2); } },
           });
           return false;
         }
@@ -261,7 +275,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         if (!src) return false;
         const max = me?.maxWidgets ?? 6;
         if (widgets.length >= max) {
-          setToast({ msg: `Your plan holds ${max} widgets. ${feat && feat.subscription === false ? "" : "Go Pro for more."}`, action: feat && feat.subscription === false ? undefined : { label: "See plans", run: () => { setSettingsTarget("billing"); setTab(2); } } });
+          setToast({ msg: `Your plan holds ${max} widgets. ${feat && feat.subscription === false ? "" : "Go Pro for more."}`, action: feat && feat.subscription === false ? undefined : { label: "See plans", run: () => { setSettingsPage("billing"); setTab(2); } } });
           return false;
         }
         setWidgets((w) => [{ ...src, id: uid(), pinned: false, createdAt: Date.now(), spec: { ...src.spec, title: `${src.spec.title} copy`.slice(0, 40) }, state: { counters: {}, checks: {} } }, ...w]);
@@ -274,11 +288,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       clearHistory,
       chat,
       setChat,
-      settingsTarget,
-      openSettings: (p) => {
-        setSettingsTarget(p);
-        if (p) setTab(2);
-      },
+      settingsPage,
+      setSettingsPage,
       tab,
       goTab,
       draft,
@@ -288,14 +299,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       hideToast: () => setToast(null),
       handleError: (e) => {
         if (e instanceof ApiError && e.code === "no_credits") {
-          setToast({ msg: e.message, action: { label: "Get credits", run: () => { setSettingsTarget("billing"); setTab(2); } } });
+          setToast({ msg: e.message, action: { label: "Get credits", run: () => { setSettingsPage("billing"); setTab(2); } } });
         } else {
           setToast({ msg: e instanceof Error ? e.message : "Something went wrong" });
         }
       },
       resetAll: async () => {
         await Promise.all([
-          AsyncStorage.multiRemove([K.widgets, K.chat, K.settings, K.history]),
+          AsyncStorage.multiRemove([K.widgets, K.chat, K.settings, K.history, K.plan]),
           SecureStore.deleteItemAsync(BYOK_KEY).catch(() => undefined),
           clearToken(),
         ]);
@@ -303,12 +314,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         setChat([]);
         setHistory([]);
         setMe(null);
+        setLastPlan(null);
+        setSettingsPage(null);
         setByok(null);
         setOnboarded(false);
         setTab(0);
       },
     }),
-    [ready, onboarded, settingsTarget, themeMode, palette, contrast, autoUpdate, update, checkUpdate, analytics, me, byok, byokStored, widgets, chat, history, saveHistory, deleteHistory, clearHistory, tab, draft, toast, refreshMe, persistSettings, showToast, goTab],
+    [ready, onboarded, settingsPage, themeMode, palette, contrast, autoUpdate, update, checkUpdate, analytics, me, plan, byok, byokStored, widgets, chat, history, saveHistory, deleteHistory, clearHistory, tab, draft, toast, refreshMe, persistSettings, showToast, goTab],
   );
 
   return <AppCtx.Provider value={value}>{children}</AppCtx.Provider>;

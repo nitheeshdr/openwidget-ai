@@ -1,10 +1,10 @@
 import { Card, Column, Text, useMaterialColors } from "@expo/ui/jetpack-compose";
 import { fillMaxWidth, paddingAll } from "@expo/ui/jetpack-compose/modifiers";
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import { BackHandler } from "react-native";
 import { APP_VERSION } from "../github";
 import { ICONS } from "../icons";
-import { useApp, type SettingsPage } from "../state";
+import { useApp } from "../state";
 import { AppHost } from "../ui";
 import About from "./settings/About";
 import Appearance from "./settings/Appearance";
@@ -16,17 +16,7 @@ import { NavRow, Page, SectionTitle } from "./settings/kit";
 
 function Content() {
   const colors = useMaterialColors();
-  const { me, byok, update, settingsTarget, openSettings, tab } = useApp();
-  const [page, setPage] = useState<SettingsPage | null>(null);
-
-  // Deep links from toasts ("Get credits", "See plans") land on a specific page.
-  useEffect(() => {
-    if (settingsTarget) {
-      setPage(settingsTarget);
-      openSettings(null);
-    }
-  }, [settingsTarget, openSettings]);
-
+  const { me, byok, update, settingsPage: page, setSettingsPage: setPage, tab } = useApp();
   const back = () => setPage(null);
   // Only intercept Android Back while this tab is visible and a sub-page is open.
   useEffect(() => {
@@ -36,7 +26,7 @@ function Content() {
       return true;
     });
     return () => sub.remove();
-  }, [tab, page]);
+  }, [tab, page, setPage]);
 
   const sub = page === "billing" ? <Billing onBack={back} /> : page === "appearance" ? <Appearance onBack={back} /> : page === "source" ? <Source onBack={back} /> : page === "updates" ? <Updates onBack={back} /> : page === "privacy" ? <Privacy onBack={back} /> : page === "about" ? <About onBack={back} /> : null;
   if (sub) return sub;

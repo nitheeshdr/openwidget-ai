@@ -160,7 +160,12 @@ Copies installed from Google Play update through Play's in-app update screen (`m
 
 ## Ads (AdMob)
 
-Free users see banner and native ads in My widgets and Templates. Pro users never do. The banner is docked above the tab bar, so no content scrolls under it; keep it that way, and keep messages and buttons off ads (AdMob treats overlaps as causing accidental clicks).
+Pro users never see ads. Free users see:
+
+- **Banner** (anchored adaptive): My widgets, Templates and Settings, except the Billing and Privacy pages. It is docked above the tab bar, so no content scrolls under it; keep it that way, and keep messages and buttons off ads (AdMob treats overlaps as causing accidental clicks).
+- **Native:** My widgets (after the second row), Templates (after each of the first three sections) and the end of the Create start page. One ad is always loaded ahead (`mobile/src/ads/nativeStock.ts`). A slot gets a new ad only when its screen is opened again, at least a minute after the last one was seen.
+
+Consent and loading start during the splash screen, using the plan the server gave last time.
 
 - All IDs live in `mobile/ads.config.json`. Development builds always use Google's test IDs. Release builds use the `production` IDs, and show no ads while any of them is empty.
 - The ads SDK is a native module. Expo Go shows labelled placeholders instead. For the test ads, connect a phone and run `npx expo prebuild --platform android`, then `npx expo run:android --device`, in `mobile/`.

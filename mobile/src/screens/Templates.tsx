@@ -41,7 +41,7 @@ function Content() {
   const colors = useMaterialColors();
   const listEnd = useListEndSpace();
   const { addWidget, showToast, tab } = useApp();
-  const ads = [useNativeSlot(tab === 3), useNativeSlot(tab === 3)];
+  const ads = [useNativeSlot(tab === 3), useNativeSlot(tab === 3), useNativeSlot(tab === 3)];
   const query = useNativeState("");
   const [q, setQ] = useState("");
   const [cat, setCat] = useState<TemplateCategory | "All">("All");
@@ -175,9 +175,9 @@ function Content() {
                   );
                 }
               } else s.items.forEach((t) => out.push(listRow(t)));
-              // Full catalogue: ads after the first and third sections. One category: an ad at the end, if there are enough templates
+              // Full catalogue: an ad after each of the first three sections (4-5 templates each). One category: an ad at the end, if there are enough templates
               // above it. It reuses the ad that is already loaded, so changing category never requests another. Search results have none.
-              const slot = q.trim() ? undefined : cat === "All" ? (i % 2 === 0 && i < sections.length - 1 ? ads[i / 2] : undefined) : s.items.length >= MIN_CATEGORY ? ads[0] : undefined;
+              const slot = q.trim() ? undefined : cat === "All" ? ads[i] : s.items.length >= MIN_CATEGORY ? ads[0] : undefined;
               if (slot) out.push(<NativeSlot key={`ad-${i}`} state={slot} />);
               return out;
             })

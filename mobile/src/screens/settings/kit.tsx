@@ -2,12 +2,14 @@ import { Card, Column, Icon, IconButton, ListItem, Surface, Text, TopAppBar, use
 import { clickable, fillMaxSize, fillMaxWidth, paddingAll, weight } from "@expo/ui/jetpack-compose/modifiers";
 import { LazyColumn } from "@expo/ui/jetpack-compose";
 import React from "react";
+import { useListEndSpace } from "../../ads/AdsProvider";
 import { ICONS } from "../../icons";
 
 type IconSource = (typeof ICONS)[keyof typeof ICONS];
 
 /** A Settings sub-page: Material 3 top app bar with a back arrow over a scrolling list. */
 export function Page({ title, onBack, children }: { title: string; onBack?: () => void; children: React.ReactNode }) {
+  const listEnd = useListEndSpace();
   return (
     <Surface modifiers={[fillMaxSize()]}>
       <Column modifiers={[fillMaxSize()]}>
@@ -23,7 +25,7 @@ export function Page({ title, onBack, children }: { title: string; onBack?: () =
             <Text style={{ typography: onBack ? "titleLarge" : "headlineMedium", fontWeight: "800" }}>{title}</Text>
           </TopAppBar.Title>
         </TopAppBar>
-        <LazyColumn modifiers={[fillMaxWidth(), weight(1)]} verticalArrangement={{ spacedBy: 12 }} contentPadding={{ start: 16, end: 16, top: 8, bottom: 130 }}>
+        <LazyColumn modifiers={[fillMaxWidth(), weight(1)]} verticalArrangement={{ spacedBy: 12 }} contentPadding={{ start: 16, end: 16, top: 8, bottom: listEnd }}>
           {children}
         </LazyColumn>
       </Column>
