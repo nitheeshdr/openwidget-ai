@@ -28,6 +28,12 @@ export interface EventDoc {
   ts: Date;
 }
 
+/** A click on a get-the-app button on the website. No visitor data, only the store and the time. */
+export interface ClickDoc {
+  target: "play" | "apk";
+  ts: Date;
+}
+
 export interface UsageDoc {
   deviceId: string;
   kind: "chat" | "widget";
@@ -86,6 +92,7 @@ export interface Collections {
   events: Collection<EventDoc>;
   usage: Collection<UsageDoc>;
   payments: Collection<PaymentDoc>;
+  clicks: Collection<ClickDoc>;
 }
 
 export async function collections(): Promise<Collections> {
@@ -97,6 +104,7 @@ export async function collections(): Promise<Collections> {
     events: db.collection<EventDoc>("events"),
     usage: db.collection<UsageDoc>("usage"),
     payments: db.collection<PaymentDoc>("payments"),
+    clicks: db.collection<ClickDoc>("clicks"),
   };
   globalThis._indexesReady ??= Promise.all([
     c.devices.createIndex({ lastSeenAt: -1 }),
@@ -108,6 +116,7 @@ export async function collections(): Promise<Collections> {
     c.usage.createIndex({ ts: -1 }),
     c.usage.createIndex({ deviceId: 1, ts: -1 }),
     c.payments.createIndex({ ts: -1 }),
+    c.clicks.createIndex({ target: 1, ts: -1 }),
     c.limits.createIndex({ expireAt: 1 }, { expireAfterSeconds: 0 }),
   ]).then(() => undefined);
   await globalThis._indexesReady;

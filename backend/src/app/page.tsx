@@ -33,6 +33,13 @@ const Brand = () => (
   </Link>
 );
 
+const PlayBadge = () => (
+  <a className="play-badge" href="/play">
+    {/* eslint-disable-next-line @next/next/no-img-element */}
+    <img src="/google-play-badge.png" width={163} height={48} alt="Get it on Google Play" />
+  </a>
+);
+
 export default async function Home() {
   const rel = await latestRelease();
   return (
@@ -55,7 +62,7 @@ export default async function Home() {
             <a href="#faq">FAQ</a>
             <Link href="/about">About</Link>
           </div>
-          <a className="btn fill sm" href={rel?.apk ? "/download" : "#get"}>Get the app</a>
+          <a className="btn fill sm" href="/play">Get the app</a>
         </div>
       </nav>
 
@@ -70,14 +77,13 @@ export default async function Home() {
               Describe a widget in plain words and OpenWidget AI builds it for you: trackers, countdowns, checklists and more. No account, no setup.
             </p>
             <div className="cta" id="get">
-              {rel?.apk ? (
-                <a className="btn fill" href="/download">Download for Android · v{rel.version}</a>
-              ) : (
-                <a className="btn fill" href="https://github.com/nitheeshdr/openwidget-ai">View on GitHub</a>
-              )}
+              <PlayBadge />
               <a className="btn tonal" href="#how">See how it works</a>
             </div>
-            <p className="fine">Free templates · No account · No login</p>
+            <p className="fine">
+              Free templates · No account · No login
+              {rel?.apk ? <> · <a href="/download">Direct APK v{rel.version}</a></> : null}
+            </p>
           </div>
 
           <div className="heroPhone">
@@ -170,7 +176,7 @@ export default async function Home() {
           <div className="final">
             <h2>Your next widget is one sentence away.</h2>
             <p>No account. Built with Material 3 Expressive.</p>
-            <a className="btn" href={rel?.apk ? "/download" : "#screens"}>{rel?.apk ? "Download for Android" : "See the app"}</a>
+            <PlayBadge />
           </div>
         </div>
       </section>

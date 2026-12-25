@@ -104,3 +104,5 @@ footer a { text-decoration: none; margin-left: 18px; } footer a:hover { color: v
 .devcard img { width: 88px; height: 106px; object-fit: cover; border-radius: var(--r2); }
 .devcard span { display: grid; gap: 4px; } .devcard b { font-size: 17px; letter-spacing: -0.01em; } .devcard small { color: var(--ink-3); font-size: 13px; line-height: 1.4; }
 @media (max-width: 860px) { .byline { grid-template-columns: 1fr; } }
+.play-badge { display: inline-block; line-height: 0; }
+.play-badge img { height: 48px; width: auto; border-radius: 8px; }

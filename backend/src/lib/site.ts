@@ -6,6 +6,9 @@ export const siteUrl = "https://widget.setups.works";
 export const parentUrl = "https://setups.works";
 export const repoUrl = "https://github.com/nitheeshdr/openwidget-ai";
 
+/** The Play listing. The referrer shows up in Play Console and Firebase, so installs from this site can be counted. */
+export const playUrl = `https://play.google.com/store/apps/details?id=com.setupsworks.openwidget&referrer=${encodeURIComponent("utm_source=website&utm_medium=referral")}`;
+
 export const app = {
   name: "OpenWidget AI",
   alternateName: "OpenWidget AI: Widget Maker",

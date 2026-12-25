@@ -25,7 +25,7 @@ export default function About() {
         <div className="l-wrap">
           <Link href="/" className="l-brand"><Logo size={28} /><span className="wm">{app.name}</span></Link>
           <div className="l-links"><Link href="/">Home</Link><Link href="/#screens">Screenshots</Link><Link href="/#faq">FAQ</Link></div>
-          <Link className="btn fill sm" href="/download">Get the app</Link>
+          <a className="btn fill sm" href="/play">Get the app</a>
         </div>
       </nav>
 
@@ -48,7 +48,7 @@ export default function About() {
               fills in a spec and never runs code on your phone. The code for the app and the backend is open source under the <a href={app.license}>MIT licence</a> on{" "}
               <a href={repoUrl}>GitHub</a>.
             </p>
-            <p className="actions"><Link className="btn fill" href="/download">Download for Android</Link><Link className="btn tonal" href="/privacy">Privacy policy</Link></p>
+            <p className="actions"><a className="btn fill" href="/play">Get it on Google Play</a><Link className="btn tonal" href="/privacy">Privacy policy</Link></p>
           </section>
 
           <section>

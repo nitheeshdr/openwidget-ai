@@ -22,7 +22,7 @@ function fill(rows: object[], days: number, keys: string[]) {
 export const GET = handle(async (req) => {
   requireAdmin(req);
   const days = Math.min(Math.max(Number(new URL(req.url).searchParams.get("days")) || 30, 7), 90);
-  const { devices, events, usage, payments } = await collections();
+  const { devices, events, usage, payments, clicks } = await collections();
   const now = Date.now();
   const from = new Date(now - days * DAY);
   const prevFrom = new Date(now - 2 * days * DAY);
@@ -46,6 +46,12 @@ export const GET = handle(async (req) => {
         .aggregate([{ $match: range("ts", a, b) }, { $group: { _id: null, amount: { $sum: { $ifNull: ["$amount", "$amountUsd"] } }, n: { $sum: 1 }, payers: { $addToSet: "$deviceId" } } }])
         .toArray()
     )[0] ?? { amount: 0, n: 0, payers: [] as string[] };
+
+  const clickCounts = async (target: "play" | "apk") => ({
+    cur: await clicks.countDocuments({ target, ...range("ts", from) }),
+    prev: await clicks.countDocuments({ target, ...range("ts", prevFrom, from) }),
+  });
+  const [playClicks, apkClicks] = await Promise.all([clickCounts("play"), clickCounts("apk")]);
 
   const [
     totalDevices, proDevices, newCur, newPrev, actCur, actPrev, useCur, usePrev, payCur, payPrev,
@@ -179,6 +185,8 @@ export const GET = handle(async (req) => {
     kpi: {
       totalDevices,
       proDevices,
+      playClicks,
+      apkClicks,
       dau,
       wau,
       mau,

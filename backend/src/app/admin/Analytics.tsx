@@ -21,6 +21,8 @@ export default function Analytics({ api }: { api: Api }) {
       {!a ? <p className="ad-none">Loading…</p> : (
         <>
           <div className="ad-grid">
+            <Stat label="Google Play clicks (website)" value={k.playClicks.cur} delta={k.playClicks} />
+            <Stat label="APK downloads (website)" value={k.apkClicks.cur} delta={k.apkClicks} />
             <Stat label="New devices" value={k.newDevices.cur} delta={k.newDevices} />
             <Stat label="Active devices" value={k.activeDevices.cur} delta={k.activeDevices} />
             <Stat label="Daily / monthly active" value={`${k.stickiness}%`} />

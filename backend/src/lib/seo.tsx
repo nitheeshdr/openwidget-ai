@@ -1,6 +1,6 @@
 // Page tags and schema.org data in one place, so every page says the same things about the product, its maker and its developer.
 import type { Metadata } from "next";
-import { app, company, developer, faqs as faqList, repoUrl, siteUrl } from "./site";
+import { app, company, developer, faqs as faqList, repoUrl, siteUrl, playUrl } from "./site";
 
 type Node = Record<string, unknown>;
 
@@ -64,10 +64,10 @@ export const appNodes = (version?: string): Node[] => [
   {
     "@type": "MobileApplication", "@id": ids.app, name: app.name, alternateName: app.alternateName, url: siteUrl,
     description: app.description, applicationCategory: "LifestyleApplication", applicationSubCategory: "Widget maker", operatingSystem: "Android",
-    ...(version ? { softwareVersion: version } : {}), downloadUrl: `${siteUrl}/download`, installUrl: `${siteUrl}/download`,
+    ...(version ? { softwareVersion: version } : {}), downloadUrl: `${siteUrl}/download`, installUrl: playUrl,
     fileFormat: "application/vnd.android.package-archive", inLanguage: "en", isAccessibleForFree: true, keywords: app.keywords.join(", "),
     image: `${siteUrl}/icon.png`, screenshot: screens, featureList: app.features, license: app.license, isBasedOn: { "@id": ids.code },
-    offers: { "@type": "Offer", price: "0", priceCurrency: "INR", availability: "https://schema.org/InStock", url: `${siteUrl}/download` },
+    offers: { "@type": "Offer", price: "0", priceCurrency: "INR", availability: "https://schema.org/InStock", url: playUrl },
     author: { "@id": ids.developer }, creator: { "@id": ids.developer }, publisher: { "@id": ids.org }, provider: { "@id": ids.org }, sameAs: [repoUrl],
   },
   {
