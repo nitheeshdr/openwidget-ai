@@ -4,6 +4,7 @@ import * as WebBrowser from "expo-web-browser";
 import React, { useState } from "react";
 import { APP_VERSION } from "../../github";
 import { ICONS } from "../../icons";
+import { fromPlay, startPlayUpdate } from "../../playUpdate";
 import { useApp } from "../../state";
 import { Page } from "./kit";
 
@@ -16,9 +17,11 @@ export default function Updates({ onBack }: { onBack: () => void }) {
   const check = async () => {
     setChecking(true);
     try {
-      const r = await checkUpdate();
-      setCheckedAt(new Date());
-      if (!r) showToast("You're on the latest version");
+      const found = fromPlay ? await startPlayUpdate() : !!(await checkUpdate());
+      if (!found) {
+        setCheckedAt(new Date());
+        showToast("You're on the latest version");
+      }
     } catch (e) {
       showToast(e instanceof Error ? e.message : "Couldn't check for updates");
     } finally {

@@ -1,0 +1,23 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'com.setupsworks.openwidget'
+version = '1.0.0'
+
+// The FOSS build compiles a stub instead, so Google's proprietary Play library never reaches it.
+def foss = System.getenv("EXPO_PUBLIC_FOSS") == "1"
+
+android {
+  namespace "expo.modules.playupdate"
+  sourceSets {
+    // Both calls are needed: the Kotlin compiler reads its own list of source folders.
+    main.java.srcDir(foss ? "src/foss/java" : "src/play/java")
+    main.kotlin.srcDir(foss ? "src/foss/java" : "src/play/java")
+  }
+}
+
+dependencies {
+  if (!foss) implementation 'com.google.android.play:app-update:2.1.0'
+}

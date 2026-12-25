@@ -5,6 +5,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import { ApiError, api, clearToken } from "./api";
 import { setAnalyticsEnabled, track } from "./analytics";
 import { APP_VERSION, fetchLatestRelease, isNewer, type ReleaseInfo } from "./github";
+import { fromPlay, startPlayUpdate } from "./playUpdate";
 import { uid, type ChatMsg, type Credits, type Draft, type HistoryItem, type Me, type StoredWidget, type WidgetSpec, type WidgetState } from "./types";
 
 export type ThemeMode = "system" | "light" | "dark";
@@ -174,9 +175,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return newer;
   }, []);
 
-  // Silent update check on launch (GitHub releases). Failures are ignored; the Updates page reports them on demand.
+  // Silent update check on launch: Google Play for Play installs, GitHub releases otherwise.
+  // Failures are ignored; the Updates page reports them on demand.
   useEffect(() => {
     if (!ready || !onboarded || !autoUpdate) return;
+    if (fromPlay) {
+      startPlayUpdate().catch(() => undefined);
+      return;
+    }
     checkUpdate()
       .then((r) => r && setToast({ msg: `Version ${r.version} is available`, action: { label: "View", run: () => void import("expo-web-browser").then((w) => w.openBrowserAsync(r.url)) } }))
       .catch(() => undefined);

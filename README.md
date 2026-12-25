@@ -154,6 +154,10 @@ node ../scripts/check-foss-apk.mjs android/app/build/outputs/apk/release/app-rel
 
 Both builds use the same package name, so one replaces the other.
 
+## Updates
+
+Copies installed from Google Play update through Play's in-app update screen (`mobile/modules/play-update`). Every other copy checks GitHub releases.
+
 ## Ads (AdMob)
 
 Free users see banner and native ads in My widgets and Templates. Pro users never do. The banner is docked above the tab bar, so no content scrolls under it; keep it that way, and keep messages and buttons off ads (AdMob treats overlaps as causing accidental clicks).
